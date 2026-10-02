@@ -96,7 +96,7 @@ const SELBSTVORSTELLUNG_CHECKS = [
   'Formuliert eine klare persönliche Value Proposition / ein erkennbares Profil',
   'Belegt Fähigkeiten mit konkreten Beispielen statt Floskeln',
   'Stellt Bezug zur Position und ROOTS her',
-  'Tritt sicher und authentisch auf – weder überheblich noch zu selbstkritisch',
+  'Tritt sicher und authentisch auf - weder überheblich noch zu selbstkritisch',
   'Kommuniziert klar und verständlich, angemessenes Tempo und Sprache',
 ];
 
@@ -111,7 +111,7 @@ const DIMENSIONS = {
   team: 'Teamfähigkeit',
 };
 
-const CASE_A = `Ein etablierter Konsumgüterhersteller in Deutschland bemerkt, dass der Absatz ihrer Kernmarke in den letzten 2 Jahren um 15 % gesunken ist – trotz nach wie vor starker Markenposition (Top-3 in Zielgruppe). Das Management ist ratlos und fragt uns um Rat.\n\nWas würdest Du als ersten Schritt empfehlen, um das Problem zu diagnostizieren und welche zwei strategischen Optionen würdest Du in einer Kurzanalyse prüfen wollen?`;
+const CASE_A = `Ein etablierter Konsumgüterhersteller in Deutschland bemerkt, dass der Absatz ihrer Kernmarke in den letzten 2 Jahren um 15 % gesunken ist - trotz nach wie vor starker Markenposition (Top-3 in Zielgruppe). Das Management ist ratlos und fragt uns um Rat.\n\nWas würdest Du als ersten Schritt empfehlen, um das Problem zu diagnostizieren und welche zwei strategischen Optionen würdest Du in einer Kurzanalyse prüfen wollen?`;
 const CASE_B = `Ein großer deutscher Lebensmitteleinzelhändler betreibt eine Fashion-Eigenmarke. Die Marke ist stark mit Damenmode assoziiert, günstig positioniert und in Filialen präsent. Der Abverkauf erfolgt über Wühltische und Aktionsständer, die sich strukturell nicht ändern werden.\n\nOnline ist die Marke ausschließlich über die Händlerseite vertreten. Dort herrscht wenig Markenpräsenz und reine Commerce-Orientierung.\n\nDer Retailer möchte die Marke stärken. Das Wettbewerbsumfeld ist intensiv. Digitale Kanäle gewinnen an Bedeutung.\n\nDein Auftrag: Entwickle eine Kanal- und Touchpointstrategie.`;
 
 const SECTIONS_ERST = [
@@ -132,13 +132,13 @@ const SECTIONS_ERST = [
        anchor3:'Grundvorstellungen vorhanden; Motivation erkennbar; oberflächlicher Bezug zu ROOTS; kennt eigene Stärken ansatzweise',
        anchor5:'Klare, reflektierte Vorstellungen; differenzierte Motivation mit spezifischem Firmenbezug; konkreter Mehrwert mit Beispielen; zeigt Selbstkenntnis'}]},
     questions:[
-      { id:'s4_q0a', text:'„Die Auswahl deines ersten Jobs ist eine wichtige Entscheidung und ein Meilenstein in deiner beruflichen Laufbahn. Stell dir vor, du hast ein weißes Blatt Papier – wie soll dein Job aussehen?"', followUp:'Optionale Nachfrage zur Klärung: „Was möchtest du machen? Was ist dir wichtig?"' },
+      { id:'s4_q0a', text:'„Die Auswahl deines ersten Jobs ist eine wichtige Entscheidung und ein Meilenstein in deiner beruflichen Laufbahn. Stell dir vor, du hast ein weißes Blatt Papier - wie soll dein Job aussehen?"', followUp:'Optionale Nachfrage zur Klärung: „Was möchtest du machen? Was ist dir wichtig?"' },
       { id:'s4_q0b', text:'„Was bringst du mit, wenn du zu uns kommst?"' },
       { id:'s4_q2', text:'„Warum hast Du dich gezielt für eine kleinere Beratung entschieden?"', followUp:'STAR-Prompt bei Bedarf: „Kannst Du ein konkretes Erlebnis nennen, das diese Entscheidung geprägt hat?"' },
     ]},
   { id:'s5_erst', main:'Erfahrungen & Fit', time:'5 Min.', questions:[
     { id:'s8_q1', text:'„Was bedeutet für Dich \u2018exzellente Arbeit\u2019 und woran merkst Du selbst, dass eine Arbeit wirklich gut ist?"',
-      followUp:'Nachfragen: „Kannst Du ein Beispiel nennen, auf das Du besonders stolz bist?" / „Better done than perfect – oder umgekehrt?"',
+      followUp:'Nachfragen: „Kannst Du ein Beispiel nennen, auf das Du besonders stolz bist?" / „Better done than perfect - oder umgekehrt?"',
       evaluations:[{label:'Qualitätsanspruch & Standards', dimension:'qualitat',
         anchor1:'Definiert Exzellenz vage; Beispiel fehlt oder nicht überzeugend; Standard wirkt niedrig',
         anchor3:'Erkennbarer Qualitätsanspruch; Beispiel vorhanden; Messkriterien bleiben eher subjektiv',
@@ -191,7 +191,7 @@ const SECTIONS_ERST = [
         ]},
     ]},
   { id:'s_cf', main:'Culture-Fit', time:'2 Min.', type:'culturefit',
-    hint:'Schnellfragerunde: Forced Choice – Kandidat muss sich spontan entscheiden, kein Mittelweg erlaubt.',
+    hint:'Schnellfragerunde: Forced Choice - Kandidat muss sich spontan entscheiden, kein Mittelweg erlaubt.',
     cultureFitQuestions:[
       { id:'cf_1', optionA:'Rampensau', optionB:'Backoffice' },
       { id:'cf_2', optionA:'Better done than perfect', optionB:'Better perfect than done' },
@@ -206,7 +206,7 @@ const SECTIONS_ERST = [
     outroFields:['Arbeitsaufwand','Home Office','Reisetätigkeit','Einstiegsdatum','Aktuelles Gehalt','Gehaltswunsch'],
     outroEvaluation: { id:'s15_eval_erst', evaluations:[{label:'Qualität der Rückfragen', dimension:'kommunikation',
       anchor1:'Stellt keine Fragen oder nur Fragen zu Konditionen ohne Rollenbezug',
-      anchor3:'Stellt 1–2 sinnvolle Fragen zu Rolle oder Team; zeigt grundlegendes Interesse',
+      anchor3:'Stellt 1-2 sinnvolle Fragen zu Rolle oder Team; zeigt grundlegendes Interesse',
       anchor5:'Stellt differenzierte Fragen zu Rolle, Lernmöglichkeiten, Kundenbasis oder Firmenstrategie; zeigt echte Vorbereitung'}]}},
 ];
 
@@ -220,7 +220,7 @@ const SECTIONS_ZWEIT = [
         anchor5:'Klares Profil; konkrete Beispiele; überzeugend und authentisch'}]}
   ]},
   { id:'s4_zweit', main:'Motivation & Organisationswahl', time:'3 Min.', questions:[
-    { id:'s4_q1', text:'„Wo möchtest Du dich fachlich und persönlich in den nächsten 3–5 Jahren hin entwickeln – hast du bereits einen konkreten Plan?"',
+    { id:'s4_q1', text:'„Wo möchtest Du dich fachlich und persönlich in den nächsten 3-5 Jahren hin entwickeln - hast du bereits einen konkreten Plan?"',
       followUp:'Nachfrage: „Wie passt ROOTS konkret in diesen Plan?"',
       evaluations:[{label:'Entwicklungsziele & Planungsfähigkeit', dimension:'ownership',
         anchor1:'Unkonkrete oder überzogene Erwartungen; lässt Entwicklung auf sich zukommen',
@@ -229,7 +229,7 @@ const SECTIONS_ZWEIT = [
   ]},
   { id:'s5_zweit', main:'Erfahrungen & Fit', time:'6 Min.',
     hint:'STAR: Situation → Task → Action → Result.', questions:[
-    { id:'s7_q2_merged', text:'„Gab es mal eine Phase, in der Du mehrere anspruchsvolle Aufgaben gleichzeitig bewältigen musstest und dabei unter erheblichem Zeitdruck standest? Wie hast Du priorisiert – und bist Du dabei an Deine Grenzen gekommen? Wie bist Du damit umgegangen?"',
+    { id:'s7_q2_merged', text:'„Gab es mal eine Phase, in der Du mehrere anspruchsvolle Aufgaben gleichzeitig bewältigen musstest und dabei unter erheblichem Zeitdruck standest? Wie hast Du priorisiert - und bist Du dabei an Deine Grenzen gekommen? Wie bist Du damit umgegangen?"',
       evaluations:[
         {label:'Priorisierung & Stressresilienz', dimension:'projektmgmt',
          anchor1:'Schildert hauptsächlich Stress-Reaktion; keine aktive Bewältigungsstrategie',
@@ -252,19 +252,19 @@ const SECTIONS_ZWEIT = [
         anchor1:'Nennt nur Buzzwords; Wissen oberflächlich; kein intrinsisches Interesse',
         anchor3:'Basiswissen vorhanden; informiert sich sporadisch',
         anchor5:'Aktuelle, fundierte Fachkenntnisse; differenzierte Einordnung; nutzt hochwertige Quellen'}]},
-    { id:'s10_q1', text:'„Was macht aus Deiner Sicht eine Marke langfristig erfolgreich – unabhängig von kurzfristigen Kampagnen?"',
+    { id:'s10_q1', text:'„Was macht aus Deiner Sicht eine Marke langfristig erfolgreich - unabhängig von kurzfristigen Kampagnen?"',
       followUp:'Nachfrage: „Hast du ein Beispiel dafür?"',
       evaluations:[{label:'Strategisches Markenverständnis', dimension:'marketing',
         anchor1:'Nennt nur operative/taktische Maßnahmen ohne strategische Einordnung',
         anchor3:'Versteht Marke als mehr als Werbung; kennt Grundkonzepte',
         anchor5:'Denkt in strategischen Markendimensionen; verknüpft Konzepte; illustriert mit Beispiel'}]},
-    { id:'s10_q3', text:'„Welche Rolle spielt KI Deiner Einschätzung nach im Marketing der nächsten 3–5 Jahre und wo siehst Du die größten Chancen und Risiken?"',
+    { id:'s10_q3', text:'„Welche Rolle spielt KI Deiner Einschätzung nach im Marketing der nächsten 3-5 Jahre und wo siehst Du die größten Chancen und Risiken?"',
       evaluations:[{label:'KI-Kompetenz im Marketing', dimension:'marketing',
         anchor1:'Allgemeine Aussagen ohne konkreten Bezug; nur Buzzwords',
         anchor3:'Versteht KI-Anwendungsfelder; benennt Chancen oder Risiken; bleibt allgemein',
         anchor5:'Differenzierte Einschätzung mit konkreten Use Cases; eigene Auseinandersetzung; bezieht Risiken ein'}]},
   ]},
-  { id:'s13', main:'Case', sub:'Case B – Fashion-Eigenmarke', time:'15 Min.', caseText:CASE_B, isCase:true, questions:[
+  { id:'s13', main:'Case', sub:'Case B - Fashion-Eigenmarke', time:'15 Min.', caseText:CASE_B, isCase:true, questions:[
     { id:'s13_q1', text:'„Welche Kanäle und Touchpoints würdest Du priorisieren?"',
       evaluations:[{label:'Kanal-Priorisierung', dimension:'analytik',
         anchor1:'Listet Kanäle ohne Begründung; ignoriert Spannungsfeld',
@@ -276,7 +276,7 @@ const SECTIONS_ZWEIT = [
         anchor1:'Betrachtet isoliert; KPIs ausschließlich abverkaufsorientiert',
         anchor3:'Erkennt Verbindung; Brand-KPIs ansatzweise',
         anchor5:'Klare Logik entlang der Journey; Markenkennzahlen UND nachlaufende Abverkaufs-KPIs'}]},
-    { id:'s13_q3', text:'ⓘ Interviewer-Hinweis: Wechsle jetzt unvermittelt ins Englische.\n\n"The CMO asks you directly: \'We sell T-shirts next to yoghurt and washing powder – why would anyone believe we can do fashion?\' Convince me this channel strategy is worth the investment."',
+    { id:'s13_q3', text:'ⓘ Interviewer-Hinweis: Wechsle jetzt unvermittelt ins Englische.\n\n"The CMO asks you directly: \'We sell T-shirts next to yoghurt and washing powder - why would anyone believe we can do fashion?\' Convince me this channel strategy is worth the investment."',
       evaluations:[
         {label:'Überzeugungskraft & Argumentation', dimension:'kommunikation',
          anchor1:'Weicht aus; listet Maßnahmen ohne Wirkungslogik',
@@ -293,7 +293,7 @@ const SECTIONS_ZWEIT = [
     outroQuestion: { id:'s15_zweit_q1', text:'„Was müsste in den ersten 12 Monaten konkret passiert sein, damit Du sagst: \u2018Das war genau der richtige Schritt für mich\u2019?"' },
     outroEvaluation: { id:'s15_eval_zweit', evaluations:[{label:'Qualität der Rückfragen', dimension:'kommunikation',
       anchor1:'Stellt keine Fragen oder nur Fragen zu Konditionen ohne Rollenbezug',
-      anchor3:'Stellt 1–2 sinnvolle Fragen zu Rolle oder Team',
+      anchor3:'Stellt 1-2 sinnvolle Fragen zu Rolle oder Team',
       anchor5:'Stellt differenzierte Fragen zu Rolle, Lernmöglichkeiten, Kundenbasis; zeigt echte Vorbereitung'}]}},
 ];
 
@@ -344,7 +344,7 @@ function save(label) {
     localStorage.setItem(STORE_KEY, JSON.stringify(data));
     el('status').textContent = label || ('Lokal gesichert · ' + new Date().toLocaleTimeString('de-DE'));
   } catch (e) {
-    el('status').textContent = 'Lokales Speichern fehlgeschlagen – bitte Markdown herunterladen';
+    el('status').textContent = 'Lokales Speichern fehlgeschlagen - bitte Markdown herunterladen';
   }
 }
 
@@ -417,7 +417,7 @@ function bindSections() {
 function renderClosing() {
   const sel = el('c-reco');
   const options = RECO[data.meta.runde] || [];
-  sel.innerHTML = '<option value="">– bitte wählen –</option>' + options.map((o) =>
+  sel.innerHTML = '<option value="">- bitte wählen -</option>' + options.map((o) =>
     '<option value="' + esc(o) + '"' + (data.recommendation === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('');
   el('c-note').value = data.gesamtNote || '';
   el('c-remark').value = data.anmerkung || '';
@@ -429,8 +429,8 @@ function markdown() {
   lines.push('# Interview ' + (m.kandidat || 'ohne Namen'));
   lines.push('');
   lines.push('- Runde: ' + (m.runde === 'zweit' ? 'Zweitgespräch' : 'Erstgespräch'));
-  lines.push('- Interviewer: ' + (m.interviewer || '–'));
-  lines.push('- Datum: ' + (m.datum || '–'));
+  lines.push('- Interviewer: ' + (m.interviewer || '-'));
+  lines.push('- Datum: ' + (m.datum || '-'));
   lines.push('- Erfasst im Notbetrieb: ' + new Date().toLocaleString('de-DE'));
   lines.push('');
   for (const s of sectionsFor(m.runde)) {
@@ -461,8 +461,8 @@ function markdown() {
   }
   lines.push('## Abschluss');
   lines.push('');
-  lines.push('- Gesamtnote: ' + (data.gesamtNote || '–'));
-  lines.push('- Empfehlung: ' + (data.recommendation || '–'));
+  lines.push('- Gesamtnote: ' + (data.gesamtNote || '-'));
+  lines.push('- Empfehlung: ' + (data.recommendation || '-'));
   lines.push('');
   lines.push(data.anmerkung || '_keine Anmerkung_');
   return lines.join('\n');

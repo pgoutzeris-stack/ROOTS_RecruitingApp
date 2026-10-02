@@ -147,7 +147,7 @@ function save(label) {
     localStorage.setItem(STORE_KEY, JSON.stringify(data));
     el('status').textContent = label || ('Lokal gesichert · ' + new Date().toLocaleTimeString('de-DE'));
   } catch (e) {
-    el('status').textContent = 'Lokales Speichern fehlgeschlagen – bitte Markdown herunterladen';
+    el('status').textContent = 'Lokales Speichern fehlgeschlagen - bitte Markdown herunterladen';
   }
 }
 
@@ -220,7 +220,7 @@ function bindSections() {
 function renderClosing() {
   const sel = el('c-reco');
   const options = RECO[data.meta.runde] || [];
-  sel.innerHTML = '<option value="">– bitte wählen –</option>' + options.map((o) =>
+  sel.innerHTML = '<option value="">- bitte wählen -</option>' + options.map((o) =>
     '<option value="' + esc(o) + '"' + (data.recommendation === o ? ' selected' : '') + '>' + esc(o) + '</option>').join('');
   el('c-note').value = data.gesamtNote || '';
   el('c-remark').value = data.anmerkung || '';
@@ -232,8 +232,8 @@ function markdown() {
   lines.push('# Interview ' + (m.kandidat || 'ohne Namen'));
   lines.push('');
   lines.push('- Runde: ' + (m.runde === 'zweit' ? 'Zweitgespräch' : 'Erstgespräch'));
-  lines.push('- Interviewer: ' + (m.interviewer || '–'));
-  lines.push('- Datum: ' + (m.datum || '–'));
+  lines.push('- Interviewer: ' + (m.interviewer || '-'));
+  lines.push('- Datum: ' + (m.datum || '-'));
   lines.push('- Erfasst im Notbetrieb: ' + new Date().toLocaleString('de-DE'));
   lines.push('');
   for (const s of sectionsFor(m.runde)) {
@@ -264,8 +264,8 @@ function markdown() {
   }
   lines.push('## Abschluss');
   lines.push('');
-  lines.push('- Gesamtnote: ' + (data.gesamtNote || '–'));
-  lines.push('- Empfehlung: ' + (data.recommendation || '–'));
+  lines.push('- Gesamtnote: ' + (data.gesamtNote || '-'));
+  lines.push('- Empfehlung: ' + (data.recommendation || '-'));
   lines.push('');
   lines.push(data.anmerkung || '_keine Anmerkung_');
   return lines.join('\\n');

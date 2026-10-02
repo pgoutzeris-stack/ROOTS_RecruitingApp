@@ -1160,7 +1160,7 @@
     </div>
     <div id="roots-view-forgot" style="display:none">
       <h1 class="roots-card-title">Passwort zurücksetzen</h1>
-      <p class="roots-card-sub">Gib deine E-Mail ein – wir schicken dir einen Link.</p>
+      <p class="roots-card-sub">Gib deine E-Mail ein - wir schicken dir einen Link.</p>
       <div id="roots-reset-error" class="roots-alert roots-alert-error">
         <i class="fa-solid fa-circle-exclamation"></i><span id="roots-reset-error-text"></span>
       </div>
@@ -1632,7 +1632,7 @@ window.addEventListener('roots-auth-ready', (e) => {
 });
 
 document.addEventListener('DOMContentLoaded', () => {
-  console.log('[ROOTS Auth] DOMContentLoaded – starte Auth-Init');
+  console.log('[ROOTS Auth] DOMContentLoaded - starte Auth-Init');
 
   // onAuthStateChange: fängt INITIAL_SESSION auf (wenn Bridge Session bereits gesetzt hat)
   sb.auth.onAuthStateChange((event, session) => {
@@ -2065,7 +2065,7 @@ window.RootsUser = window.RootsUser || {
     const btn=document.getElementById('rus-save');
     const msg=document.getElementById('rus-msg');
     const showMsg=(text,ok)=>{if(!msg)return;msg.style.cssText='display:block;font-size:.85rem;text-align:center;margin-top:.5rem;padding:.5rem;border-radius:8px;background:'+(ok?'#ecfdf5':'#fef2f2')+';color:'+(ok?'#10b981':'#dc2626');msg.textContent=text;};
-    if(!this._sb||!this._uid){showMsg('Nicht angemeldet — bitte neu einloggen',false);return;}
+    if(!this._sb||!this._uid){showMsg('Nicht angemeldet - bitte neu einloggen',false);return;}
     const orig=btn?btn.innerHTML:'';
     if(btn){btn.disabled=true;btn.innerHTML='<i class="fa-solid fa-circle-notch fa-spin"></i> Speichern…';}
     if(msg)msg.style.display='none';
@@ -2097,10 +2097,10 @@ window.RootsUser = window.RootsUser || {
    Interview content / templates
    ────────────────────────────────────────────── */
 const TEMPLATES = {
-  introErst: (k, i) => `Hallo ${k||'[Kandidat:in]'}, schön, dass Du heute da bist. Funktioniert alles mit der Technik?\n\nMein Name ist ${i||'[Name]'}, ich bin [Rolle] und führe heute das Gespräch.\n\nZiel des Gesprächs ist es, gemeinsam zu prüfen, wie gut die Rolle und unser Arbeitsumfeld zu deinen Erwartungen und Stärken passen.\nWir führen das Interview strukturiert, d. h. wir stellen allen Kandidaten ähnliche Fragen, um fair vergleichen zu können. Das Gespräch dauert etwa 45–60 Minuten und besteht aus einem kurzen ROOTS Intro, einer Selbstvorstellung, Fragen zu bisherigen Erfahrungen, einigen situativen Fragen sowie Zeit für deine Fragen.\n\nEs gibt keine 'perfekten' Antworten – wichtig ist uns dich besser kennenzulernen und deine Herangehensweise zu verstehen.\n\nIst das Vorgehen für dich so ok, dann würden wir starten.`,
-  introZweit: (k, i) => `Hallo ${k||'[Kandidat:in]'}, schön, dich heute beim Zweitgespräch zu sehen.\n\nMein Name ist ${i||'[Name]'}, ich bin [Rolle] und führe heute das Gespräch.\n\nWie beim Erstgespräch, ist das Ziel, gemeinsam zu prüfen, wie gut die Rolle und unser Arbeitsumfeld zu deinen Erwartungen und Stärken passen. Jedoch liegt der Fokus weniger auf deinem Lebenslauf und mehr auf deiner Denkweise.\nUnser Gespräch wird etwa 45-60 Minuten dauern und besteht aus einer kurzen Selbstvorstellung, einigen Fachfragen, einer Case Study sowie Zeit für deine Fragen.\n\nEs gibt keine 'perfekten' Antworten – wichtig ist uns dich besser kennenzulernen und deine Herangehensweise zu verstehen.\n\nBereit? Dann starten wir.`,
+  introErst: (k, i) => `Hallo ${k||'[Kandidat:in]'}, schön, dass Du heute da bist. Funktioniert alles mit der Technik?\n\nMein Name ist ${i||'[Name]'}, ich bin [Rolle] und führe heute das Gespräch.\n\nZiel des Gesprächs ist es, gemeinsam zu prüfen, wie gut die Rolle und unser Arbeitsumfeld zu deinen Erwartungen und Stärken passen.\nWir führen das Interview strukturiert, d. h. wir stellen allen Kandidaten ähnliche Fragen, um fair vergleichen zu können. Das Gespräch dauert etwa 45-60 Minuten und besteht aus einem kurzen ROOTS Intro, einer Selbstvorstellung, Fragen zu bisherigen Erfahrungen, einigen situativen Fragen sowie Zeit für deine Fragen.\n\nEs gibt keine 'perfekten' Antworten - wichtig ist uns dich besser kennenzulernen und deine Herangehensweise zu verstehen.\n\nIst das Vorgehen für dich so ok, dann würden wir starten.`,
+  introZweit: (k, i) => `Hallo ${k||'[Kandidat:in]'}, schön, dich heute beim Zweitgespräch zu sehen.\n\nMein Name ist ${i||'[Name]'}, ich bin [Rolle] und führe heute das Gespräch.\n\nWie beim Erstgespräch, ist das Ziel, gemeinsam zu prüfen, wie gut die Rolle und unser Arbeitsumfeld zu deinen Erwartungen und Stärken passen. Jedoch liegt der Fokus weniger auf deinem Lebenslauf und mehr auf deiner Denkweise.\nUnser Gespräch wird etwa 45-60 Minuten dauern und besteht aus einer kurzen Selbstvorstellung, einigen Fachfragen, einer Case Study sowie Zeit für deine Fragen.\n\nEs gibt keine 'perfekten' Antworten - wichtig ist uns dich besser kennenzulernen und deine Herangehensweise zu verstehen.\n\nBereit? Dann starten wir.`,
   rootsText: `• Agile Boutique\n• Liefern KI-optimierte Markenstrategien und Marketing Operations\n• Damit verhelfen wir unseren Blue-Ship Kunden zu mehr Wirksamkeit, Effizienz und Speed im Marketing\n• Produktportfolio richtet sich nach unserem eigenen Modell, den 6Ps\n• Fokusbranchen: FMCG & Retail (tiefe Expertise für Eigenmarken)\n• Kunden sind z. B. Danone, Beiersdorf, Lidl, TUI\n• Die wir teilweise seit unserer Gründung in 2016 beraten\n• Werte: excellent, führend, nahbar\n• Praxis-Profis, keine „Theorie-Berater"\n• Wichtig: Wir sind sehr klein (6 Personen), möchten wachsen (> 10 > 20), sind selbst in der KI-Transformation`,
-  rtiText: `• Als Junior arbeitest du von Anfang an sehr nah am Kunden, d. h. Shadowing in Meetings, frühes Halten von Präsentationsteilen und direkte Kommunikation\n• Ein großer Teil der Arbeit besteht aus Analyse, Strukturierung und PowerPoint-Ausarbeitungen auf hohem Qualitätsniveau\n• Als kleines Team gibt es wenig Schutzraum – frühe Eigenverantwortung, parallele Themen sind normal\n• Knappe Timings und kurzfristige Änderungen durch Kunden sind Alltag\n• Besonders zum Projektende kann es sein, dass man länger bleiben muss – kein 9-5 Job\n• Wir erwarten, dass du dich aktiv ins Team einbringst – z. B. nachfragen, ob man noch helfen kann\n• Reisetätigkeit variiert je nach Kunde\n• Wir haben noch wenige zementierte Strukturen und Abläufe – proaktiv mitgestalten\n• Gleichzeitig: steile Lernkurve, viel Gestaltungsspielraum, wenig Bürokratie, direkter Zugang zu Entscheidern`,
+  rtiText: `• Als Junior arbeitest du von Anfang an sehr nah am Kunden, d. h. Shadowing in Meetings, frühes Halten von Präsentationsteilen und direkte Kommunikation\n• Ein großer Teil der Arbeit besteht aus Analyse, Strukturierung und PowerPoint-Ausarbeitungen auf hohem Qualitätsniveau\n• Als kleines Team gibt es wenig Schutzraum - frühe Eigenverantwortung, parallele Themen sind normal\n• Knappe Timings und kurzfristige Änderungen durch Kunden sind Alltag\n• Besonders zum Projektende kann es sein, dass man länger bleiben muss - kein 9-5 Job\n• Wir erwarten, dass du dich aktiv ins Team einbringst - z. B. nachfragen, ob man noch helfen kann\n• Reisetätigkeit variiert je nach Kunde\n• Wir haben noch wenige zementierte Strukturen und Abläufe - proaktiv mitgestalten\n• Gleichzeitig: steile Lernkurve, viel Gestaltungsspielraum, wenig Bürokratie, direkter Zugang zu Entscheidern`,
   outroErst: (k) => `Vielen Dank, ${k||'[Name]'}. Zum Abschluss möchten wir Dir noch Raum für deine Fragen geben und kurz die nächsten Schritte erklären.\n\nHast du noch Fragen?\n\nNachfragen:\n• Wie stellst du dir den Arbeitsaufwand in der Marketingberatung vor?\n• Wie viel Reisetätigkeit findest du ok?\n• Welchen Split Office / Home Office findest Du ideal? Wäre möglich?\n• Was verdienst du aktuell und was möchtest du verdienen?\n• Wann könntest Du einsteigen?\n\nVielen Dank für das Gespräch und Deine Offenheit. Wir führen in den nächsten Tagen weitere Gespräche und melden uns spätestens in einer Woche bei Dir.\nDie nächsten Schritte wären ein Zweitinterview und ein Case Interview vor Ort.\n\nWir freuen uns, von Dir zu hören und melden uns wie angekündigt.`,
   outroZweit: `Damit kommen wir zum Abschluss. Doch zuvor, hast du noch Fragen?\n\nVielen Dank für das Gespräch und Deine Offenheit. Wir führen in den nächsten Tagen weitere Gespräche und melden uns spätestens nächste Woche bei Dir.\nDer nächste Schritt wäre eine Case bei uns vor Ort in Düsseldorf.\n\nVielen Dank für Deine Zeit und Dein Interesse. Wir freuen uns, von Dir zu hören und melden uns wie angekündigt.`,
 };
@@ -2111,7 +2111,7 @@ const SELBSTVORSTELLUNG_CHECKS = [
   'Formuliert eine klare persönliche Value Proposition / ein erkennbares Profil',
   'Belegt Fähigkeiten mit konkreten Beispielen statt Floskeln',
   'Stellt Bezug zur Position und ROOTS her',
-  'Tritt sicher und authentisch auf – weder überheblich noch zu selbstkritisch',
+  'Tritt sicher und authentisch auf - weder überheblich noch zu selbstkritisch',
   'Kommuniziert klar und verständlich, angemessenes Tempo und Sprache',
 ];
 
@@ -2126,7 +2126,7 @@ const DIMENSIONS = {
   team: 'Teamfähigkeit',
 };
 
-const CASE_A = `Ein etablierter Konsumgüterhersteller in Deutschland bemerkt, dass der Absatz ihrer Kernmarke in den letzten 2 Jahren um 15 % gesunken ist – trotz nach wie vor starker Markenposition (Top-3 in Zielgruppe). Das Management ist ratlos und fragt uns um Rat.\n\nWas würdest Du als ersten Schritt empfehlen, um das Problem zu diagnostizieren und welche zwei strategischen Optionen würdest Du in einer Kurzanalyse prüfen wollen?`;
+const CASE_A = `Ein etablierter Konsumgüterhersteller in Deutschland bemerkt, dass der Absatz ihrer Kernmarke in den letzten 2 Jahren um 15 % gesunken ist - trotz nach wie vor starker Markenposition (Top-3 in Zielgruppe). Das Management ist ratlos und fragt uns um Rat.\n\nWas würdest Du als ersten Schritt empfehlen, um das Problem zu diagnostizieren und welche zwei strategischen Optionen würdest Du in einer Kurzanalyse prüfen wollen?`;
 const CASE_B = `Ein großer deutscher Lebensmitteleinzelhändler betreibt eine Fashion-Eigenmarke. Die Marke ist stark mit Damenmode assoziiert, günstig positioniert und in Filialen präsent. Der Abverkauf erfolgt über Wühltische und Aktionsständer, die sich strukturell nicht ändern werden.\n\nOnline ist die Marke ausschließlich über die Händlerseite vertreten. Dort herrscht wenig Markenpräsenz und reine Commerce-Orientierung.\n\nDer Retailer möchte die Marke stärken. Das Wettbewerbsumfeld ist intensiv. Digitale Kanäle gewinnen an Bedeutung.\n\nDein Auftrag: Entwickle eine Kanal- und Touchpointstrategie.`;
 
 const SECTIONS_ERST = [
@@ -2147,13 +2147,13 @@ const SECTIONS_ERST = [
        anchor3:'Grundvorstellungen vorhanden; Motivation erkennbar; oberflächlicher Bezug zu ROOTS; kennt eigene Stärken ansatzweise',
        anchor5:'Klare, reflektierte Vorstellungen; differenzierte Motivation mit spezifischem Firmenbezug; konkreter Mehrwert mit Beispielen; zeigt Selbstkenntnis'}]},
     questions:[
-      { id:'s4_q0a', text:'„Die Auswahl deines ersten Jobs ist eine wichtige Entscheidung und ein Meilenstein in deiner beruflichen Laufbahn. Stell dir vor, du hast ein weißes Blatt Papier – wie soll dein Job aussehen?"', followUp:'Optionale Nachfrage zur Klärung: „Was möchtest du machen? Was ist dir wichtig?"' },
+      { id:'s4_q0a', text:'„Die Auswahl deines ersten Jobs ist eine wichtige Entscheidung und ein Meilenstein in deiner beruflichen Laufbahn. Stell dir vor, du hast ein weißes Blatt Papier - wie soll dein Job aussehen?"', followUp:'Optionale Nachfrage zur Klärung: „Was möchtest du machen? Was ist dir wichtig?"' },
       { id:'s4_q0b', text:'„Was bringst du mit, wenn du zu uns kommst?"' },
       { id:'s4_q2', text:'„Warum hast Du dich gezielt für eine kleinere Beratung entschieden?"', followUp:'STAR-Prompt bei Bedarf: „Kannst Du ein konkretes Erlebnis nennen, das diese Entscheidung geprägt hat?"' },
     ]},
   { id:'s5_erst', main:'Erfahrungen & Fit', time:'5 Min.', questions:[
     { id:'s8_q1', text:'„Was bedeutet für Dich \u2018exzellente Arbeit\u2019 und woran merkst Du selbst, dass eine Arbeit wirklich gut ist?"',
-      followUp:'Nachfragen: „Kannst Du ein Beispiel nennen, auf das Du besonders stolz bist?" / „Better done than perfect – oder umgekehrt?"',
+      followUp:'Nachfragen: „Kannst Du ein Beispiel nennen, auf das Du besonders stolz bist?" / „Better done than perfect - oder umgekehrt?"',
       evaluations:[{label:'Qualitätsanspruch & Standards', dimension:'qualitat',
         anchor1:'Definiert Exzellenz vage; Beispiel fehlt oder nicht überzeugend; Standard wirkt niedrig',
         anchor3:'Erkennbarer Qualitätsanspruch; Beispiel vorhanden; Messkriterien bleiben eher subjektiv',
@@ -2206,7 +2206,7 @@ const SECTIONS_ERST = [
         ]},
     ]},
   { id:'s_cf', main:'Culture-Fit', time:'2 Min.', type:'culturefit',
-    hint:'Schnellfragerunde: Forced Choice – Kandidat muss sich spontan entscheiden, kein Mittelweg erlaubt.',
+    hint:'Schnellfragerunde: Forced Choice - Kandidat muss sich spontan entscheiden, kein Mittelweg erlaubt.',
     cultureFitQuestions:[
       { id:'cf_1', optionA:'Rampensau', optionB:'Backoffice' },
       { id:'cf_2', optionA:'Better done than perfect', optionB:'Better perfect than done' },
@@ -2221,7 +2221,7 @@ const SECTIONS_ERST = [
     outroFields:['Arbeitsaufwand','Home Office','Reisetätigkeit','Einstiegsdatum','Aktuelles Gehalt','Gehaltswunsch'],
     outroEvaluation: { id:'s15_eval_erst', evaluations:[{label:'Qualität der Rückfragen', dimension:'kommunikation',
       anchor1:'Stellt keine Fragen oder nur Fragen zu Konditionen ohne Rollenbezug',
-      anchor3:'Stellt 1–2 sinnvolle Fragen zu Rolle oder Team; zeigt grundlegendes Interesse',
+      anchor3:'Stellt 1-2 sinnvolle Fragen zu Rolle oder Team; zeigt grundlegendes Interesse',
       anchor5:'Stellt differenzierte Fragen zu Rolle, Lernmöglichkeiten, Kundenbasis oder Firmenstrategie; zeigt echte Vorbereitung'}]}},
 ];
 
@@ -2235,7 +2235,7 @@ const SECTIONS_ZWEIT = [
         anchor5:'Klares Profil; konkrete Beispiele; überzeugend und authentisch'}]}
   ]},
   { id:'s4_zweit', main:'Motivation & Organisationswahl', time:'3 Min.', questions:[
-    { id:'s4_q1', text:'„Wo möchtest Du dich fachlich und persönlich in den nächsten 3–5 Jahren hin entwickeln – hast du bereits einen konkreten Plan?"',
+    { id:'s4_q1', text:'„Wo möchtest Du dich fachlich und persönlich in den nächsten 3-5 Jahren hin entwickeln - hast du bereits einen konkreten Plan?"',
       followUp:'Nachfrage: „Wie passt ROOTS konkret in diesen Plan?"',
       evaluations:[{label:'Entwicklungsziele & Planungsfähigkeit', dimension:'ownership',
         anchor1:'Unkonkrete oder überzogene Erwartungen; lässt Entwicklung auf sich zukommen',
@@ -2244,7 +2244,7 @@ const SECTIONS_ZWEIT = [
   ]},
   { id:'s5_zweit', main:'Erfahrungen & Fit', time:'6 Min.',
     hint:'STAR: Situation → Task → Action → Result.', questions:[
-    { id:'s7_q2_merged', text:'„Gab es mal eine Phase, in der Du mehrere anspruchsvolle Aufgaben gleichzeitig bewältigen musstest und dabei unter erheblichem Zeitdruck standest? Wie hast Du priorisiert – und bist Du dabei an Deine Grenzen gekommen? Wie bist Du damit umgegangen?"',
+    { id:'s7_q2_merged', text:'„Gab es mal eine Phase, in der Du mehrere anspruchsvolle Aufgaben gleichzeitig bewältigen musstest und dabei unter erheblichem Zeitdruck standest? Wie hast Du priorisiert - und bist Du dabei an Deine Grenzen gekommen? Wie bist Du damit umgegangen?"',
       evaluations:[
         {label:'Priorisierung & Stressresilienz', dimension:'projektmgmt',
          anchor1:'Schildert hauptsächlich Stress-Reaktion; keine aktive Bewältigungsstrategie',
@@ -2267,19 +2267,19 @@ const SECTIONS_ZWEIT = [
         anchor1:'Nennt nur Buzzwords; Wissen oberflächlich; kein intrinsisches Interesse',
         anchor3:'Basiswissen vorhanden; informiert sich sporadisch',
         anchor5:'Aktuelle, fundierte Fachkenntnisse; differenzierte Einordnung; nutzt hochwertige Quellen'}]},
-    { id:'s10_q1', text:'„Was macht aus Deiner Sicht eine Marke langfristig erfolgreich – unabhängig von kurzfristigen Kampagnen?"',
+    { id:'s10_q1', text:'„Was macht aus Deiner Sicht eine Marke langfristig erfolgreich - unabhängig von kurzfristigen Kampagnen?"',
       followUp:'Nachfrage: „Hast du ein Beispiel dafür?"',
       evaluations:[{label:'Strategisches Markenverständnis', dimension:'marketing',
         anchor1:'Nennt nur operative/taktische Maßnahmen ohne strategische Einordnung',
         anchor3:'Versteht Marke als mehr als Werbung; kennt Grundkonzepte',
         anchor5:'Denkt in strategischen Markendimensionen; verknüpft Konzepte; illustriert mit Beispiel'}]},
-    { id:'s10_q3', text:'„Welche Rolle spielt KI Deiner Einschätzung nach im Marketing der nächsten 3–5 Jahre und wo siehst Du die größten Chancen und Risiken?"',
+    { id:'s10_q3', text:'„Welche Rolle spielt KI Deiner Einschätzung nach im Marketing der nächsten 3-5 Jahre und wo siehst Du die größten Chancen und Risiken?"',
       evaluations:[{label:'KI-Kompetenz im Marketing', dimension:'marketing',
         anchor1:'Allgemeine Aussagen ohne konkreten Bezug; nur Buzzwords',
         anchor3:'Versteht KI-Anwendungsfelder; benennt Chancen oder Risiken; bleibt allgemein',
         anchor5:'Differenzierte Einschätzung mit konkreten Use Cases; eigene Auseinandersetzung; bezieht Risiken ein'}]},
   ]},
-  { id:'s13', main:'Case', sub:'Case B – Fashion-Eigenmarke', time:'15 Min.', caseText:CASE_B, isCase:true, questions:[
+  { id:'s13', main:'Case', sub:'Case B - Fashion-Eigenmarke', time:'15 Min.', caseText:CASE_B, isCase:true, questions:[
     { id:'s13_q1', text:'„Welche Kanäle und Touchpoints würdest Du priorisieren?"',
       evaluations:[{label:'Kanal-Priorisierung', dimension:'analytik',
         anchor1:'Listet Kanäle ohne Begründung; ignoriert Spannungsfeld',
@@ -2291,7 +2291,7 @@ const SECTIONS_ZWEIT = [
         anchor1:'Betrachtet isoliert; KPIs ausschließlich abverkaufsorientiert',
         anchor3:'Erkennt Verbindung; Brand-KPIs ansatzweise',
         anchor5:'Klare Logik entlang der Journey; Markenkennzahlen UND nachlaufende Abverkaufs-KPIs'}]},
-    { id:'s13_q3', text:'ⓘ Interviewer-Hinweis: Wechsle jetzt unvermittelt ins Englische.\n\n"The CMO asks you directly: \'We sell T-shirts next to yoghurt and washing powder – why would anyone believe we can do fashion?\' Convince me this channel strategy is worth the investment."',
+    { id:'s13_q3', text:'ⓘ Interviewer-Hinweis: Wechsle jetzt unvermittelt ins Englische.\n\n"The CMO asks you directly: \'We sell T-shirts next to yoghurt and washing powder - why would anyone believe we can do fashion?\' Convince me this channel strategy is worth the investment."',
       evaluations:[
         {label:'Überzeugungskraft & Argumentation', dimension:'kommunikation',
          anchor1:'Weicht aus; listet Maßnahmen ohne Wirkungslogik',
@@ -2308,7 +2308,7 @@ const SECTIONS_ZWEIT = [
     outroQuestion: { id:'s15_zweit_q1', text:'„Was müsste in den ersten 12 Monaten konkret passiert sein, damit Du sagst: \u2018Das war genau der richtige Schritt für mich\u2019?"' },
     outroEvaluation: { id:'s15_eval_zweit', evaluations:[{label:'Qualität der Rückfragen', dimension:'kommunikation',
       anchor1:'Stellt keine Fragen oder nur Fragen zu Konditionen ohne Rollenbezug',
-      anchor3:'Stellt 1–2 sinnvolle Fragen zu Rolle oder Team',
+      anchor3:'Stellt 1-2 sinnvolle Fragen zu Rolle oder Team',
       anchor5:'Stellt differenzierte Fragen zu Rolle, Lernmöglichkeiten, Kundenbasis; zeigt echte Vorbereitung'}]}},
 ];
 
@@ -2424,7 +2424,7 @@ function resolveOwnerDisplay(slice, fallbackInterviewer) {
   const member = getTeamMember(slice?.meta?.ownerId);
   return {
     id: slice?.meta?.ownerId || '',
-    name: member?.full_name || slice?.meta?.ownerName || fallbackInterviewer || '—',
+    name: member?.full_name || slice?.meta?.ownerName || fallbackInterviewer || '-',
     avatar: member?.avatar_url || null,
     position: member?.position || '',
   };
@@ -2755,7 +2755,7 @@ async function createFinalizeReminder(candidate, runde, slice) {
   } catch (e) {
     // Die Meldung steht schon - ohne Merker kann sie sich beim naechsten Start
     // wiederholen. Das ist weniger schlimm als eine verlorene Erinnerung.
-    console.error('createFinalizeReminder – Merker nicht gespeichert', e);
+    console.error('createFinalizeReminder - Merker nicht gespeichert', e);
   }
   try {
     const { error } = await recruitingDb().from('bulletin_posts').insert([{
@@ -2768,7 +2768,7 @@ async function createFinalizeReminder(candidate, runde, slice) {
     }]);
     if (error) throw error;
   } catch (e) {
-    console.error('createFinalizeReminder – Schwarzes Brett', e);
+    console.error('createFinalizeReminder - Schwarzes Brett', e);
   }
   return true;
 }
@@ -3366,7 +3366,7 @@ function getLaneTeamMembers(slice, fallbackInterviewer) {
     const m = getTeamMember(p.userId);
     list.push({
       userId: p.userId,
-      name: m?.full_name || p.name || '—',
+      name: m?.full_name || p.name || '-',
       avatar: m?.avatar_url || null,
     });
   }
@@ -3995,9 +3995,9 @@ function mergeLocalDraftIntoCandidates({ preferLocal = false } = {}) {
 }
 
 function markdownValue(value) {
-  if (value == null || value === '') return '—';
+  if (value == null || value === '') return '-';
   if (typeof value === 'boolean') return value ? 'Ja' : 'Nein';
-  return String(value).replace(/\r\n/g, '\n').trim() || '—';
+  return String(value).replace(/\r\n/g, '\n').trim() || '-';
 }
 
 function markdownMap(title, values = {}) {
@@ -4031,7 +4031,7 @@ function interviewMarkdown({ verifiedInSupabase = false } = {}) {
     md += `\n## ${roundLabel}\n\n`;
     md += `- **Status:** ${slice.completed ? `Abgeschlossen${slice.completedAt ? ` am ${new Date(slice.completedAt).toLocaleString('de-DE')}` : ''}` : 'Entwurf'}\n`;
     md += `- **Empfehlung:** ${markdownValue(slice.recommendation)}\n`;
-    md += `- **Gesprächspersonen:** ${participants.length ? participants.join(', ') : '—'}\n`;
+    md += `- **Gesprächspersonen:** ${participants.length ? participants.join(', ') : '-'}\n`;
     if (slice.gesamtNote) md += `\n### Gesamteindruck\n\n${markdownValue(slice.gesamtNote)}\n`;
     md += markdownMap('Bestätigungen', slice.checks);
     md += markdownMap('Notizen', slice.notes);
@@ -4179,11 +4179,11 @@ function updateInterviewSaveButtons() {
   const canFinalize = check.scoreReady && calculateScores().overall != null;
   btn.disabled = !canFinalize;
   if (!canFinalize) {
-    btn.title = `Noch ${check.requiredMissing.length} Bewertung(en) offen – Entwurf wird automatisch gespeichert`;
+    btn.title = `Noch ${check.requiredMissing.length} Bewertung(en) offen - Entwurf wird automatisch gespeichert`;
   } else if (check.optionalMissing.length) {
-    btn.title = `Bereit zum Abschluss – ${check.optionalMissing.length} Notizfeld(er) noch leer, abschließbar mit Bestätigung`;
+    btn.title = `Bereit zum Abschluss - ${check.optionalMissing.length} Notizfeld(er) noch leer, abschließbar mit Bestätigung`;
   } else {
-    btn.title = 'Alle Felder ausgefüllt – Interview abschließen';
+    btn.title = 'Alle Felder ausgefüllt - Interview abschließen';
   }
 }
 
@@ -4222,7 +4222,7 @@ function refreshLiveScores() {
   const overallPct = overall != null ? Math.max(0, Math.min(100, (overall / 5) * 100)) : 0;
   const big = document.querySelector('#sec-gesamt .gesamt-score-big');
   if (big) {
-    big.innerHTML = `${overall != null ? overall.toFixed(1) : '–'}<span style="font-size:1rem;color:var(--muted);font-weight:600">/5</span>`;
+    big.innerHTML = `${overall != null ? overall.toFixed(1) : '-'}<span style="font-size:1rem;color:var(--muted);font-weight:600">/5</span>`;
   }
   const fill = document.querySelector('#sec-gesamt .gesamt-score-fill');
   if (fill) fill.style.width = `${overallPct}%`;
@@ -4240,7 +4240,7 @@ function refreshLiveScores() {
     const pct = avg != null ? (avg / 5) * 100 : 0;
     const val = pill.querySelector('.dim-value');
     const barFill = pill.querySelector('.dim-bar-fill');
-    if (val) val.textContent = avg != null ? avg.toFixed(1) : '–';
+    if (val) val.textContent = avg != null ? avg.toFixed(1) : '-';
     if (barFill) barFill.style.width = `${pct}%`;
   });
 }
@@ -4384,8 +4384,8 @@ async function saveCurrent(opts = {}) {
     // fields; optional note fields are confirmed via modal one level up.
     if (!check.scoreReady || scores.overall == null) {
       const msg = !check.scoreReady
-        ? `Noch ${check.requiredMissing.length} Bewertung(en) offen – Speichern nicht möglich`
-        : 'Score noch nicht ermittelt – bitte alle Bewertungen ausfüllen';
+        ? `Noch ${check.requiredMissing.length} Bewertung(en) offen - Speichern nicht möglich`
+        : 'Score noch nicht ermittelt - bitte alle Bewertungen ausfüllen';
       if (opts.throwOnError) throw new Error(msg);
       if (!opts.silent) toast(msg, 'error');
       return false;
@@ -4470,7 +4470,7 @@ async function saveInterviewComplete() {
     return;
   }
   if (calculateScores().overall == null) {
-    toast('Score noch nicht ermittelt – bitte alle Bewertungen ausfüllen', 'error');
+    toast('Score noch nicht ermittelt - bitte alle Bewertungen ausfüllen', 'error');
     updateInterviewSaveButtons();
     return;
   }
@@ -4518,7 +4518,7 @@ async function leaveInterviewToDashboard(targetView = 'dashboard') {
     await flushInterviewDraftToDb();
   } catch (e) {
     saveFailed = true;
-    console.error('leaveInterviewToDashboard – save failed:', e);
+    console.error('leaveInterviewToDashboard - save failed:', e);
   }
   const rundeLabel = isZweit() ? 'Zweitgespräch' : 'Erstgespräch';
   const safety = await finishInterviewStorageSafety(rundeLabel, { saveFailed });
@@ -4549,7 +4549,7 @@ function collectCompletionChecks(runde = null) {
   const slice = getActiveRoundSlice(useZweit ? 'zweit' : 'erst');
   const sections = getActiveRoundSections(useZweit ? 'zweit' : 'erst');
   const requiredMissing = [];   // numeric / select fields needed for the score
-  const optionalMissing = [];   // free-text notes — nice to have, can be filled later
+  const optionalMissing = [];   // free-text notes - nice to have, can be filled later
   const done = [];
 
   const reqHard = (ok, label) => (ok ? done.push(label) : requiredMissing.push(label));
@@ -4806,8 +4806,8 @@ function renderPdfSection(section, index, context) {
   const slice = context.slice;
   const timerValue = slice.timerMinutes?.[`sec-${section.id}`] ?? slice.timerMinutes?.[section.id];
   const timeLabel = timerValue != null
-    ? `Geplant ${section.time || '—'} · Erfasst ${escapeHtml(String(timerValue))}`
-    : `Geplant ${escapeHtml(section.time || '—')}`;
+    ? `Geplant ${section.time || '-'} · Erfasst ${escapeHtml(String(timerValue))}`
+    : `Geplant ${escapeHtml(section.time || '-')}`;
   let content = '';
   if (section.caseText) content += `<div class="pdf-case-context">${escapeHtml(section.caseText)}</div>`;
   if (section.type === 'rti') {
@@ -4906,7 +4906,7 @@ function renderPdfRound(candidate, runde) {
     : `Subtiler Vollständigkeitshinweis: ${missingAnswers} Antwort${missingAnswers === 1 ? '' : 'en'} bzw. Notiz${missingAnswers === 1 ? '' : 'en'} ${missingAnswers === 1 ? 'ist' : 'sind'} nicht eingetragen und ${missingScores} Score${missingScores === 1 ? '' : 's'} ${missingScores === 1 ? 'ist' : 'sind'} nicht vergeben. Dieser Bericht kann daher einen Zwischenstand darstellen.`;
   const dimensions = Object.entries(DIMENSIONS).map(([key, label]) => {
     const value = scores.averages[key];
-    return `<div class="pdf-dimension"><span>${escapeHtml(label)}</span><span class="pdf-dimension-value">${value != null ? value.toFixed(1) : '—'}</span></div>`;
+    return `<div class="pdf-dimension"><span>${escapeHtml(label)}</span><span class="pdf-dimension-value">${value != null ? value.toFixed(1) : '-'}</span></div>`;
   }).join('');
   return `<article class="pdf-round-report">
     <div class="pdf-round-heading">
@@ -4923,7 +4923,7 @@ function renderPdfRound(candidate, runde) {
     </div>
     <div class="pdf-completeness-note ${complete ? 'is-complete' : ''}">${completenessText}</div>
     <div class="pdf-score-summary">
-      <div><div class="pdf-overall-score">${scores.overall != null ? scores.overall.toFixed(1) : '—'}<small>/5</small></div>
+      <div><div class="pdf-overall-score">${scores.overall != null ? scores.overall.toFixed(1) : '-'}<small>/5</small></div>
         <div class="pdf-score-caption">${runde === 'zweit' ? 'Gesamtscore aus beiden Runden' : 'Gesamtscore Erstgespräch'}</div></div>
       <div class="pdf-dimension-grid">${dimensions}</div>
     </div>
@@ -5047,7 +5047,7 @@ async function loadAllCandidates() {
     }
     mergeLocalDraftIntoCandidates();
   } catch (e) {
-    console.error('loadAllCandidates – Supabase error:', e);
+    console.error('loadAllCandidates - Supabase error:', e);
     state.candidates = [];
     mergeLocalDraftIntoCandidates({ preferLocal: true });
     // Nur technische Stoerungen rechtfertigen den Notbetrieb. Fehlende Rechte
@@ -5169,7 +5169,7 @@ function newInterview(opts = {}) {
   state.linkedApplicantId = opts.applicantId || null;
   updateInterviewSubtitle();
   switchView('interview');
-  toast(opts.toast || 'Neues Interview gestartet – alle Kapitel sind unten verfügbar.');
+  toast(opts.toast || 'Neues Interview gestartet - alle Kapitel sind unten verfügbar.');
   persistLocalDraft();
 }
 
@@ -5649,7 +5649,7 @@ function buildMailContext(candidate, runde) {
   const firstName = (applicant?.first_name || '').trim() || fullName.split(/\s+/)[0] || '';
   const owner = resolveOwnerDisplay(slice, candidate.interviewer);
   const me = window.RootsUser?._p || {};
-  const ownerName = owner.name && owner.name !== '—' ? owner.name : '';
+  const ownerName = owner.name && owner.name !== '-' && owner.name !== '—' ? owner.name : '';
   return {
     sessionId: candidate.session_id,
     runde,
@@ -5674,7 +5674,7 @@ function openMailDialog(sessionId, runde) {
   mailDialog = { ctx, matched, templateId: null, drafts: {} };
   document.getElementById('mail-from').textContent = ctx.fromEmail
     ? `${ctx.fromName || ctx.fromEmail}${ctx.fromName ? ` · ${ctx.fromEmail}` : ''}`
-    : (ctx.fromName || '—');
+    : (ctx.fromName || '-');
   document.getElementById('mail-to').value = ctx.to;
   document.getElementById('mail-title').textContent = `Bewerberkommunikation · ${ctx.fullName}`;
   // Erst sichtbar machen, dann fuellen - sonst hat die Vorlagenliste noch kein
@@ -5875,7 +5875,7 @@ async function downloadMailTemplate() {
   }
   const copied = await copyToClipboard(`Betreff: ${subject}\n\n${body}`);
   toast(copied
-    ? 'Download nicht möglich – Betreff und Text liegen in der Zwischenablage'
+    ? 'Download nicht möglich - Betreff und Text liegen in der Zwischenablage'
     : 'Download nicht möglich', copied ? 'info' : 'error');
 }
 
@@ -5915,7 +5915,7 @@ async function openMailInClient() {
   }
   const copied = await copyToClipboard(`Betreff: ${subject}\n\n${body}`);
   toast(copied
-    ? 'Outlook ließ sich nicht öffnen – Betreff und Text liegen in der Zwischenablage'
+    ? 'Outlook ließ sich nicht öffnen - Betreff und Text liegen in der Zwischenablage'
     : 'Outlook ließ sich nicht öffnen', copied ? 'info' : 'error');
 }
 
@@ -6039,7 +6039,7 @@ function renderDashboardLane(entry) {
   const recoDisplay = reco || '';
   const recoCat = recoCategory(recoDisplay);
   const scores = getRoundScores(c, entry.runde);
-  const score = scores.overall != null ? scores.overall.toFixed(1) : '–';
+  const score = scores.overall != null ? scores.overall.toFixed(1) : '-';
   const laneDatum = roundDatum(c, entry.runde);
   const mayEditDate = isRoundOwner(slice);
   const dateChip = `<span class="dash-chip dash-chip--date${mayEditDate ? ' dash-chip--editable' : ''}${laneDatum ? '' : ' dash-chip--missing'}"`
@@ -6081,7 +6081,7 @@ function renderDashboardLane(entry) {
     </div>
     ${renderLaneOwnerBtn(entry)}
     <div class="dash-score" title="Score">${score}<small>/5</small></div>
-    <div class="dash-reco cand-reco cand-reco--${recoCat}" title="${escapeHtml(recoDisplay || 'Keine Empfehlung')}">${recoDisplay ? escapeHtml(recoDisplay) : '—'}</div>
+    <div class="dash-reco cand-reco cand-reco--${recoCat}" title="${escapeHtml(recoDisplay || 'Keine Empfehlung')}">${recoDisplay ? escapeHtml(recoDisplay) : '-'}</div>
     <div class="dash-lane-actions">
       ${mailBtn}
       <button type="button" class="dash-icon-btn" data-act="open" data-id="${sid}" data-runde="${entry.runde}" title="${completed ? 'Ansehen' : 'Bearbeiten'}"><i class="fa-solid fa-pen"></i></button>
@@ -6276,7 +6276,7 @@ function renderSidenav() {
     </button>
   </div>` + sections.map((s) => {
     const tid = 'sec-' + s.id;
-    const label = s.sub ? `${s.main} · ${s.sub}` : (s.main || '–');
+    const label = s.sub ? `${s.main} · ${s.sub}` : (s.main || '-');
     return `<a href="#${tid}" data-target="${tid}">${escapeHtml(label)}</a>`;
   }).join('')    + `<a href="#sec-gesamt" data-target="sec-gesamt" style="margin-top:.5rem;border-top:1px solid var(--line);padding-top:.65rem">Gesamtbewertung</a>`
    + `<div class="iv-sidenav-spacer"></div>`
@@ -6408,9 +6408,9 @@ function renderEvalRow(ev, qid, idx, slice) {
   let anchors = '';
   if (ev.anchor1 || ev.anchor3 || ev.anchor5) {
     anchors = `<div class="eval-anchors">
-      <div class="eval-anchor"><b>1 – Unzureichend</b>${escapeHtml(ev.anchor1 || '')}</div>
-      <div class="eval-anchor"><b>3 – Solide</b>${escapeHtml(ev.anchor3 || '')}</div>
-      <div class="eval-anchor"><b>5 – Exzellent</b>${escapeHtml(ev.anchor5 || '')}</div>
+      <div class="eval-anchor"><b>1 - Unzureichend</b>${escapeHtml(ev.anchor1 || '')}</div>
+      <div class="eval-anchor"><b>3 - Solide</b>${escapeHtml(ev.anchor3 || '')}</div>
+      <div class="eval-anchor"><b>5 - Exzellent</b>${escapeHtml(ev.anchor5 || '')}</div>
     </div>`;
   }
   const pills = [1,2,3,4,5].map(v => {
@@ -6449,7 +6449,7 @@ function renderOutro(s) {
   if (s.outroFields && s.outroFields.length) {
     html += `<div class="outro-fields">` + s.outroFields.map(f => {
       const val = slice.abschlussNotes[f] || '';
-      return `<div class="outro-field"><label>${escapeHtml(f)}</label><input type="text" data-act="set-abschluss" data-key="${escapeHtml(f)}" value="${escapeHtml(val)}" placeholder="–"></div>`;
+      return `<div class="outro-field"><label>${escapeHtml(f)}</label><input type="text" data-act="set-abschluss" data-key="${escapeHtml(f)}" value="${escapeHtml(val)}" placeholder="-"></div>`;
     }).join('') + `</div>`;
   }
   if (s.outroQuestion) {
@@ -6480,7 +6480,7 @@ function renderGesamtEvaluation() {
     dims += `<div class="dim-pill">
       <div class="dim-pill-h">
         <span class="dim-name">${escapeHtml(DIMENSIONS[k])}</span>
-        <span class="dim-value">${avg != null ? avg.toFixed(1) : '–'}</span>
+        <span class="dim-value">${avg != null ? avg.toFixed(1) : '-'}</span>
       </div>
       <div class="dim-bar"><div class="dim-bar-fill" style="width:${pct}%"></div></div>
     </div>`;
@@ -6496,7 +6496,7 @@ function renderGesamtEvaluation() {
 
     <div class="gesamt-overall">
       <div>
-        <div class="gesamt-score-big">${overall != null ? overall.toFixed(1) : '–'}<span style="font-size:1rem;color:var(--muted);font-weight:600">/5</span></div>
+        <div class="gesamt-score-big">${overall != null ? overall.toFixed(1) : '-'}<span style="font-size:1rem;color:var(--muted);font-weight:600">/5</span></div>
         <div class="gesamt-score-label">Gewichteter Gesamtscore</div>
       </div>
       <div class="gesamt-score-meta">
@@ -6719,7 +6719,7 @@ function renderBewerberList() {
     const st = a.pipeline_status || 'new';
     return `<div class="bew-item ${a.id === state.selectedApplicantId ? 'active' : ''}" data-id="${a.id}">
       <div class="bew-item-name">${escapeHtml(getApplicantDisplayName(a) || 'Unbenannt')}</div>
-      <div class="bew-item-meta">${escapeHtml(a.position_applied || a.role_title || '–')}</div>
+      <div class="bew-item-meta">${escapeHtml(a.position_applied || a.role_title || '-')}</div>
       <span class="bew-status bew-status--${st}">${PIPELINE_LABELS[st] || st}</span>
     </div>`;
   }).join('');
