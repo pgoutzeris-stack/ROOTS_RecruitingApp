@@ -35,9 +35,9 @@ const page = `<!DOCTYPE html>
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="https://pgoutzeris-stack.github.io/ROOTS_Intranet/assets/favicon/favicon.ico" sizes="any">
-<link rel="icon" type="image/png" sizes="32x32" href="https://pgoutzeris-stack.github.io/ROOTS_Intranet/assets/favicon/favicon-32.png">
-<link rel="apple-touch-icon" href="https://pgoutzeris-stack.github.io/ROOTS_Intranet/assets/favicon/apple-touch-icon.png">
+<link rel="icon" href="/ROOTS_Intranet/assets/favicon/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/ROOTS_Intranet/assets/favicon/favicon-32.png">
+<link rel="apple-touch-icon" href="/ROOTS_Intranet/assets/favicon/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ROOTS Recruiting · Notbetrieb</title>
 <!--
