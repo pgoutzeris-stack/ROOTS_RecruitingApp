@@ -2082,14 +2082,17 @@ window.RootsUser = window.RootsUser || {
       const email=document.getElementById('rus-email')?.value.trim()||'';
       const pos=document.getElementById('rus-position')?.value||'';
       const li=document.getElementById('rus-linkedin')?.value.trim()||'';
-      const av=this._getCroppedDataURL();
+      // Bilder von roots-consultants.com erlauben keinen Canvas-Export (kein CORS):
+      // dann bisheriges Bild behalten und den Rest trotzdem speichern.
+      let av=this._p?.avatar_url||null,bildHinweis='';
+      try{av=this._getCroppedDataURL();}catch(_){bildHinweis=' · Profilbild unverändert: Bild bitte als Datei neu hochladen, um es zuzuschneiden.';}
       const payload={full_name:name,position:pos,linkedin_url:li||null,avatar_url:av};
       const{error}=await this._sb.schema('users').from('profiles').update(payload).eq('id',this._uid);
       if(error)throw error;
       if(email&&email!==this._p.email)await this._sb.auth.updateUser({email});
       if(this._p){Object.assign(this._p,payload);if(email&&email!==this._p.email)this._p.email=email;}
       this._mount();
-      showMsg('✓ Erfolgreich gespeichert',true);
+      showMsg('✓ Erfolgreich gespeichert'+bildHinweis,true);
       setTimeout(()=>this.closeSettings&&this.closeSettings(),900);
     }catch(e){
       showMsg('✗ '+(e.message||'Fehler beim Speichern'),false);
