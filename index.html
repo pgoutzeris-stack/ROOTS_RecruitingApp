@@ -1764,7 +1764,10 @@ async function onAuthReady() {
   }
 
   // 3. Daten + Benachrichtigungen parallel laden
-  loadTeamMembers().then(() => {
+  // Teamliste vor dem ersten Zeichnen abwarten, sonst fehlen die Profilbilder
+  // und es erscheinen nur Kuerzel.
+  const teamReady = loadTeamMembers();
+  teamReady.then(() => {
     if (!isIntranetEmbedded()) {
       loadNotifications();
       if (!window._recruitNotifPoll) {
@@ -1773,8 +1776,9 @@ async function onAuthReady() {
     }
   });
 
-  await Promise.all([loadAllCandidates(), loadAllApplicants()]);
+  await Promise.all([teamReady, loadAllCandidates(), loadAllApplicants()]);
   _setDashLoading(false);
+  if (state.view === 'dashboard') renderDashboard();
 
   // Offene Abschluesse pruefen: beim Start und danach stuendlich, solange das
   // Tool offen bleibt. Die Meldung entsteht einmal pro Runde.
