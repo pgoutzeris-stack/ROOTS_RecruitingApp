@@ -1960,10 +1960,11 @@ window.RootsUser = window.RootsUser || {
   },
   _cropLoad(file){
     if(!file||!file.type.startsWith('image/'))return;
-    const r=new FileReader();r.onload=()=>this._setImageSrc(r.result);r.readAsDataURL(file);
+    const r=new FileReader();r.onload=()=>{this._bildGeaendert=true;this._setImageSrc(r.result);};r.readAsDataURL(file);
   },
   _setImageSrc(src){
     const img=new Image();
+    if(src&&!src.startsWith('data:'))img.crossOrigin='anonymous';
     img.onload=()=>{
       const baseScale=Math.max(120/img.naturalWidth,120/img.naturalHeight);
       this._cs={img,baseScale,scale:1,x:0,y:0,dragging:false,lastX:0,lastY:0};
@@ -2085,7 +2086,19 @@ window.RootsUser = window.RootsUser || {
       // Bilder von roots-consultants.com erlauben keinen Canvas-Export (kein CORS):
       // dann bisheriges Bild behalten und den Rest trotzdem speichern.
       let av=this._p?.avatar_url||null,bildHinweis='';
-      try{av=this._getCroppedDataURL();}catch(_){bildHinweis=' · Profilbild unverändert: Bild bitte als Datei neu hochladen, um es zuzuschneiden.';}
+      // Profilbilder liegen in Supabase Storage (Bucket avatars, Ordner = eigene ID);
+      // users.profiles.avatar_url nimmt nur https-Adressen an.
+      let zuschnitt=null;
+      try{zuschnitt=this._cs?.img?this._getCroppedDataURL():null;}catch(_){bildHinweis=' · Profilbild unverändert: Bild bitte als Datei neu hochladen, um es zuzuschneiden.';}
+      if(zuschnitt&&zuschnitt.startsWith('data:')&&(this._bildGeaendert||this._cs?.scale!==1||this._cs?.x||this._cs?.y)){
+        const[kopf,b64]=zuschnitt.split(',');
+        const blob=new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:(kopf.match(/data:([^;]+)/)||[])[1]||'image/jpeg'});
+        const pfad=this._uid+'/avatar.jpg';
+        const up=await this._sb.storage.from('avatars').upload(pfad,blob,{upsert:true,contentType:blob.type,cacheControl:'3600'});
+        if(up.error)throw up.error;
+        av=this._sb.storage.from('avatars').getPublicUrl(pfad).data.publicUrl+'?v='+Date.now();
+        this._bildGeaendert=false;
+      }
       const payload={full_name:name,position:pos,linkedin_url:li||null,avatar_url:av};
       const{error}=await this._sb.schema('users').from('profiles').update(payload).eq('id',this._uid);
       if(error)throw error;
