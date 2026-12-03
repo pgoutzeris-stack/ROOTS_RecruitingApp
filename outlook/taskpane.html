@@ -107,6 +107,22 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:var(--shadow-focus
 .act.done{background:var(--ok-bg);color:var(--ok-text);border-color:transparent;opacity:1}
 .ic.no{background:var(--bad-bg);color:var(--bad-text)}
 
+
+/* Reiter */
+.tabs{display:flex;gap:4px;padding:10px 16px 0;background:var(--bg);border-bottom:1px solid var(--line)}
+.tab{border:none;background:transparent;color:var(--muted);font-size:.86rem;font-weight:500;padding:8px 12px 10px;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:8px;align-items:center;transition:color .2s}
+.tab:hover{color:var(--brand)}
+.tab.on{color:var(--brand);border-bottom-color:var(--brand)}
+/* Termine */
+.day{margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{height:32px;padding:0 .8rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:.82rem;font-variant-numeric:tabular-nums;transition:all .15s}
+.chip:hover:not(:disabled){background:var(--brand-light);color:var(--brand);border-color:transparent}
+.chip.on{background:var(--brand);color:#fff;border-color:transparent}
+.chip:disabled{opacity:.4}
+.pick{position:sticky;bottom:0;margin:16px -16px -16px;padding:12px 16px;background:var(--app-bg);border-top:1px solid var(--line)}
+.picked{font-size:.78rem;color:var(--muted);margin:0 0 8px}
+
 /* Laden */
 .skel{height:74px;border-radius:12px;background:linear-gradient(90deg,var(--bg) 0%,var(--status-bg) 50%,var(--bg) 100%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
 .empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 12px;color:var(--muted);font-size:.88rem;animation:rise .4s var(--ease) both}
@@ -145,6 +161,10 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:var(--shadow-focus
   <span class="wordmark">ROOTS <span>RECRUITING</span></span>
   <button class="icon-btn" id="reload" type="button" title="Aktualisieren" aria-label="Aktualisieren" hidden><i class="fa-solid fa-rotate-right"></i></button>
 </header>
+<nav class="tabs">
+  <button class="tab" id="tab-bew" type="button" data-view="bewerber"><i class="fa-solid fa-users"></i>Bewerber</button>
+  <button class="tab" id="tab-term" type="button" data-view="termine"><i class="fa-regular fa-calendar-plus"></i>Termine anbieten</button>
+</nav>
 
 <main>
   <form id="login" class="card" hidden>
@@ -159,6 +179,14 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:var(--shadow-focus
     <div class="search"><input id="search" type="search" placeholder="Name, E-Mail oder Position" autocomplete="off"><i class="fa-solid fa-magnifying-glass"></i></div>
     <div id="lists"></div>
   </section>
+
+  <section id="termine" hidden>
+    <div id="slots"></div>
+    <div class="pick" id="pick" hidden>
+      <p class="picked" id="picked"></p>
+      <button class="btn-primary" id="block" type="button" disabled><i class="fa-regular fa-calendar-check"></i><span id="block-label">Termine wählen</span></button>
+    </div>
+  </section>
 </main>
 
 <footer class="foot">
@@ -170,7 +198,9 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:var(--shadow-focus
 </footer>
 
 <div id="toasts" aria-live="polite"></div>
-<script src="texts.js?v=1"></script>
-<script src="taskpane.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.28.1/lib/msal-browser.min.js"></script>
+<script src="texts.js?v=2"></script>
+<script src="calendar.js?v=1"></script>
+<script src="taskpane.js?v=2"></script>
 </body>
 </html>

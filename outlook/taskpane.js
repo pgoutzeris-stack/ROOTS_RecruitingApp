@@ -22,7 +22,7 @@
   });
   const rec = () => sb.schema("recruiting");
 
-  const st = { rows: [], erstDatum: {}, inserted: new Set(), busyKey: null, animate: true, loaded: false };
+  const st = { view: /view=termine/.test(location.search) ? "termine" : "bewerber", slots: [], picked: [], slotsLoaded: false, rows: [], erstDatum: {}, inserted: new Set(), busyKey: null, animate: true, loaded: false };
   $("year").textContent = String(new Date().getFullYear());
 
   function toast(text, tone = "") {
@@ -53,6 +53,7 @@
 
   /* ----------------------------------------------------------- Ansichten --- */
   function showLogin(err = "") {
+    if (st.view !== "bewerber") return;
     $("app").hidden = true;
     $("reload").hidden = true;
     $("foot-actions").hidden = true;
@@ -65,6 +66,7 @@
   }
 
   async function load() {
+    if (st.view !== "bewerber") return;
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return showLogin();
     $("login").hidden = true;
@@ -162,6 +164,117 @@
     }
   }
 
+
+  /* ------------------------------------------------------- Termine anbieten --- */
+  const C = window.RootsRecruitingCalendar;
+  const MAX_PICK = 3;
+  const dayKey = (d) => d.toDateString();
+  const slotKey = (s) => String(s.start.getTime());
+
+  function setView(v) {
+    st.view = v;
+    $("tab-bew").classList.toggle("on", v === "bewerber");
+    $("tab-term").classList.toggle("on", v === "termine");
+    $("termine").hidden = v !== "termine";
+    if (v === "termine") {
+      $("login").hidden = true; $("app").hidden = true; $("foot-actions").hidden = true; $("reload").hidden = false;
+      if (!st.slotsLoaded) loadSlots();
+    } else {
+      load().catch((e) => toast(e.message, "err"));
+    }
+  }
+
+  async function loadSlots() {
+    $("slots").innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+    $("pick").hidden = true;
+    $("reload").classList.add("spin");
+    try {
+      st.slots = await C.freeSlots();
+      st.slotsLoaded = true;
+      const keep = new Set(st.slots.flatMap((d) => d.slots.map(slotKey)));
+      st.picked = st.picked.filter((s) => keep.has(slotKey(s)));
+      renderSlots();
+    } catch (e) {
+      $("slots").innerHTML = `<div class="empty"><i class="fa-solid fa-triangle-exclamation"></i>${esc(e.message || String(e))}</div>`;
+    } finally {
+      $("reload").classList.remove("spin");
+    }
+  }
+
+  function renderSlots() {
+    const full = st.picked.length >= MAX_PICK;
+    const on = new Set(st.picked.map(slotKey));
+    $("slots").innerHTML = st.slots.length
+      ? st.slots.map((d) => `<div class="day">
+          <div class="sec"><i class="fa-regular fa-calendar"></i>${esc(T.WD[d.day.getDay()])}, ${esc(d.day.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }))}<span class="count">${d.slots.length}</span></div>
+          <div class="chips">${d.slots.map((s) => {
+            const k = slotKey(s), sel = on.has(k);
+            return `<button type="button" class="chip${sel ? " on" : ""}" data-slot="${k}"${!sel && full ? " disabled" : ""}>${esc(T.hm(s.start))}</button>`;
+          }).join("")}</div>
+        </div>`).join("")
+      : `<div class="empty"><i class="fa-regular fa-calendar-xmark"></i>Keine freie Stunde in den nächsten ${C.CFG.days} Arbeitstagen</div>`;
+    $("pick").hidden = !st.slots.length;
+    const n = st.picked.length;
+    $("picked").innerHTML = n ? st.picked.slice().sort((a, b) => a.start - b.start).map((s) => esc(T.slotLabel(s))).join("<br>") : `Bis zu ${MAX_PICK} Termine`;
+    $("block").disabled = !n || st.busyKey === "block";
+    $("block-label").textContent = n ? `${n} ${n === 1 ? "Termin" : "Termine"} blocken und einfügen` : "Termine wählen";
+  }
+
+  function toggleSlot(k) {
+    const i = st.picked.findIndex((s) => slotKey(s) === k);
+    if (i >= 0) st.picked.splice(i, 1);
+    else if (st.picked.length < MAX_PICK) {
+      const s = st.slots.flatMap((d) => d.slots).find((x) => slotKey(x) === k);
+      if (s) st.picked.push(s);
+    }
+    renderSlots();
+  }
+
+  /** Erster Empfaenger als Name, wenn er nach einem Namen aussieht. */
+  async function recipientName(item) {
+    try {
+      const to = await call(item.to.getAsync.bind(item.to));
+      const n = String(to?.[0]?.displayName || "").trim();
+      return n && !n.includes("@") ? n : "";
+    } catch (_) { return ""; }
+  }
+
+  async function blockAndInsert() {
+    const item = Office.context?.mailbox?.item;
+    if (!item || !item.body?.prependAsync) return toast("Nur im Fenster einer neuen Nachricht verfügbar", "err");
+    const slots = st.picked.slice().sort((a, b) => a.start - b.start);
+    if (!slots.length || st.busyKey) return;
+    st.busyKey = "block";
+    $("block").disabled = true;
+    $("block-label").textContent = "Blocker werden angelegt";
+    const name = await recipientName(item);
+    const label = "Blocker Erstgespräch" + (name ? " " + name : "");
+    let made = 0;
+    try {
+      for (const s of slots) { await C.createBlocker(s, label); made++; }
+      const mail = T.build("einladung", { name, slots });
+      const subj = await call(item.subject.getAsync.bind(item.subject));
+      if (!String(subj || "").trim()) await call(item.subject.setAsync.bind(item.subject), mail.subject);
+      await call(item.body.prependAsync.bind(item.body), mail.html, { coercionType: Office.CoercionType.Html });
+      toast(`${made} Blocker angelegt, Termine eingefügt`, "ok");
+      st.picked = [];
+      st.busyKey = null;
+      loadSlots();
+    } catch (e) {
+      toast((made ? `${made} von ${slots.length} Blockern angelegt. ` : "") + (e.message || String(e)), "err");
+      st.busyKey = null;
+      if (made) loadSlots(); else renderSlots();
+    }
+  }
+
+  $("slots").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-slot]");
+    if (b && !b.disabled) toggleSlot(b.dataset.slot);
+  });
+  $("block").addEventListener("click", blockAndInsert);
+  $("tab-bew").addEventListener("click", () => setView("bewerber"));
+  $("tab-term").addEventListener("click", () => setView("termine"));
+
   /* ------------------------------------------------------------ Ereignisse --- */
   $("login").addEventListener("submit", async (ev) => {
     ev.preventDefault();
@@ -180,8 +293,8 @@
     if (b && !b.disabled) insert(b.dataset.id, b.dataset.kind);
   });
   $("search").addEventListener("input", render);
-  $("reload").addEventListener("click", () => load());
+  $("reload").addEventListener("click", () => (st.view === "termine" ? loadSlots() : load()));
   $("logout").addEventListener("click", async () => { await sb.auth.signOut(); st.loaded = false; showLogin(); });
 
-  Office.onReady(() => load().catch((e) => toast(e.message, "err")));
+  Office.onReady(() => setView(st.view));
 })();

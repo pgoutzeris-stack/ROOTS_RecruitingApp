@@ -5,7 +5,7 @@
            xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
            xsi:type="MailApp">
   <Id>04976880-47b1-4e5c-9abe-8259d19b85ad</Id>
-  <Version>1.0.0.0</Version>
+  <Version>1.1.0.0</Version>
   <ProviderName>ROOTS Brand Strategy Consultants GmbH</ProviderName>
   <DefaultLocale>de-DE</DefaultLocale>
   <DisplayName DefaultValue="ROOTS Recruiting"/>
@@ -16,6 +16,7 @@
   <AppDomains>
     <AppDomain>https://pgoutzeris-stack.github.io</AppDomain>
     <AppDomain>https://csmguwcvzreefluhahyu.supabase.co</AppDomain>
+    <AppDomain>https://login.microsoftonline.com</AppDomain>
   </AppDomains>
   <Hosts>
     <Host Name="Mailbox"/>
@@ -92,8 +93,8 @@
                     <bt:Image size="32" resid="icon32"/>
                     <bt:Image size="80" resid="icon80"/>
                   </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>insertStandardEinladung</FunctionName>
+                  <Action xsi:type="ShowTaskpane">
+                    <SourceLocation resid="termineUrl"/>
                   </Action>
                 </Control>
               </Group>
@@ -110,6 +111,7 @@
       </bt:Images>
       <bt:Urls>
         <bt:Url id="taskpaneUrl" DefaultValue="https://pgoutzeris-stack.github.io/ROOTS_RecruitingApp/outlook/taskpane.html"/>
+        <bt:Url id="termineUrl" DefaultValue="https://pgoutzeris-stack.github.io/ROOTS_RecruitingApp/outlook/taskpane.html?view=termine"/>
         <bt:Url id="commandsUrl" DefaultValue="https://pgoutzeris-stack.github.io/ROOTS_RecruitingApp/outlook/commands.html"/>
       </bt:Urls>
       <bt:ShortStrings>
@@ -121,7 +123,7 @@
       <bt:LongStrings>
         <bt:String id="paneTip" DefaultValue="Absage oder Einladung zum Zweitgespräch für einen Bewerber aus dem Recruiting-Tool"/>
         <bt:String id="absageTip" DefaultValue="Standardtext Absage einfügen"/>
-        <bt:String id="einladungTip" DefaultValue="Standardtext Einladung zum Erstgespräch einfügen"/>
+        <bt:String id="einladungTip" DefaultValue="Freie Stunden wählen, als Blocker eintragen und in die Einladung zum Erstgespräch einfügen"/>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>

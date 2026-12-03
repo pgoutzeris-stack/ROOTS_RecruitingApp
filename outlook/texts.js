@@ -41,12 +41,21 @@
         "",
         "vielen Dank für Ihre Bewerbung. Ihr Profil hat uns angesprochen, und wir möchten Sie gern in einem ersten Gespräch kennenlernen.",
         "",
-        "Bitte nennen Sie uns zwei bis drei Termine in den nächsten zwei Wochen, die Ihnen passen.",
+        "{{termine}}",
         "",
         "Viele Grüße",
       ],
     },
   };
+
+  const TERMINE_OFFEN = "Bitte nennen Sie uns zwei bis drei Termine in den nächsten zwei Wochen, die Ihnen passen.";
+  const TERMINE_INTRO = "Folgende Termine kann ich Ihnen anbieten:";
+  const TERMINE_FRAGE = "Bitte geben Sie mir kurz Bescheid, welcher Termin Ihnen passt.";
+  const FONT = "font-family:Aptos,Arial,Helvetica,sans-serif;font-size:11pt";
+  const WD = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+  const hm = (d) => d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  /** "Donnerstag, 04.12.2026, 09:00 bis 10:00 Uhr" */
+  const slotLabel = (s) => `${WD[s.start.getDay()]}, ${s.start.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })}, ${hm(s.start)} bis ${hm(s.end)} Uhr`;
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -68,10 +77,25 @@
   function build(kind, vals = {}) {
     const t = TEXTS[kind];
     const v = { ...vals, erstdatum: fmtDate(vals.erstdatum) };
-    const lines = t.body.map((l) => fill(l, v));
-    const html = lines.map((l) => `<p style="margin:0;font-family:Aptos,Arial,Helvetica,sans-serif;font-size:11pt">${l ? esc(l) : "&nbsp;"}</p>`).join("") + "<p>&nbsp;</p>";
-    return { subject: fill(t.subject, v), text: lines.join("\n"), html };
+    const P = (l) => `<p style="margin:0;${FONT}">${l ? esc(l) : "&nbsp;"}</p>`;
+    const slots = Array.isArray(vals.slots) ? vals.slots : [];
+    const textLines = [], htmlParts = [];
+    for (const raw of t.body) {
+      if (raw !== "{{termine}}") {
+        const l = fill(raw, v);
+        textLines.push(l); htmlParts.push(P(l));
+        continue;
+      }
+      if (!slots.length) {
+        textLines.push(TERMINE_OFFEN); htmlParts.push(P(TERMINE_OFFEN));
+        continue;
+      }
+      const items = slots.map(slotLabel);
+      textLines.push(TERMINE_INTRO, ...items.map((x) => "• " + x), "", TERMINE_FRAGE);
+      htmlParts.push(P(TERMINE_INTRO), `<ul style="margin:4px 0 4px 18px;padding:0;${FONT}">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`, P(""), P(TERMINE_FRAGE));
+    }
+    return { subject: fill(t.subject, v), text: textLines.join("\n"), html: htmlParts.join("") + "<p>&nbsp;</p>" };
   }
 
-  window.RootsRecruitingTexts = { build, fmtDate, esc };
+  window.RootsRecruitingTexts = { build, fmtDate, esc, slotLabel, hm, WD };
 })();
