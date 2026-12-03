@@ -1,7 +1,7 @@
 /* ROOTS Recruiting: Mailtexte fuer das Outlook-Add-in.
  * Einzige Quelle fuer Betreff und Text (Leitfaden "Bewerberkommunikation").
  * taskpane.js und commands.js lesen nur hier.
- * Platzhalter: {vorname}, {name}, {position}, {erstdatum}, {absender}, {termin}.
+ * Platzhalter: {vorname}, {name}, {position}, {erstdatum}, {absender}, {termin}, {frist} (heute + 5 Tage).
  * Fehlt ein Wert, faellt der Satzteil in [[...]] weg.
  * Zeilen-Marker: "{{link}}" = Bookings-Link oder Rueckfallsatz, "?link " = nur mit Link. */
 (function () {
@@ -33,11 +33,21 @@
       body: [
         "Hallo {vorname},",
         "",
-        "{intro}",
+        "vielen Dank für Deine Rückmeldung. {intro}",
         "",
         "{{link}}",
+        "?link Bitte wähle einen Slot bis zum {frist}",
         "",
-        "?link Falls kein Termin passt, nenne mir gern zwei Alternativen.",
+        "Ziel unseres Gesprächs ist es, gemeinsam zu prüfen, wie gut die Rolle und unser Arbeitsumfeld zu Deinen Erwartungen und Stärken passen. Wir führen das Interview strukturiert, d. h. wir stellen allen Kandidatinnen und Kandidaten ähnliche Fragen, um fair vergleichen zu können. Das Gespräch dauert ca. 45 bis 60 Minuten und besteht aus:",
+        "- einem kurzen ROOTS-Intro",
+        "- Deiner Selbstvorstellung",
+        "- Fragen zu Deinen bisherigen Erfahrungen",
+        "- einigen situativen Fragen",
+        "- Zeit für Deine Fragen an uns",
+        "",
+        "Wichtig ist uns, Dich besser kennenzulernen und Deine Herangehensweise zu verstehen.",
+        "",
+        "?link Falls keiner der angebotenen Termine passt, melde Dich gern kurz bei mir mit zwei Alternativen.",
         "?link ",
         "Wir freuen uns darauf, Dich kennenzulernen!",
         "",
@@ -51,13 +61,20 @@
       body: [
         "Hallo {vorname},",
         "",
-        "wir haben uns sehr über das Erstgespräch[[ am {erstdatum}]] gefreut und möchten Dich gern zu einem Zweitgespräch einladen. Darin steigen wir tiefer in Deine fachliche Erfahrung ein, und Du lernst weitere Personen aus dem ROOTS-Team kennen.",
+        "wir haben uns sehr über das Erstgespräch[[ am {erstdatum}]] gefreut und möchten Dich gern zu einem Zweitgespräch einladen.",
         "",
         "{{link}}",
+        "?link Bitte wähle einen Slot bis zum {frist}",
         "",
-        "?link Falls kein Termin passt, nenne mir gern zwei Alternativen.",
+        "Ziel des Zweitgesprächs ist es, gemeinsam in die fachlichen Details Deiner bisherigen Projekte einzusteigen und Dir weitere Personen aus unserem Team vorzustellen. Auch dieses Gespräch führen wir strukturiert. Es dauert ca. 60 Minuten und besteht aus:",
+        "- einer kurzen Vorstellung",
+        "- einem fachlichen Vertiefungsteil zu Deinen bisherigen Projekten und Methoden",
+        "- Fragen zur Zusammenarbeit und zu typischen Situationen im Beratungsalltag",
+        "- ausreichend Zeit für Deine Fragen an uns und das Team",
+        "",
+        "?link Falls keiner der angebotenen Termine passt, melde Dich gern kurz bei mir mit zwei Alternativen.",
         "?link ",
-        "Wir freuen uns auf die Fortsetzung!",
+        "Wir freuen uns auf den nächsten Schritt mit Dir!",
         "",
         "Beste Grüße",
       ],
@@ -176,7 +193,8 @@
     },
   };
 
-  const LINK_INTRO = "Hier kannst Du Dir direkt einen passenden Termin aussuchen:";
+  const LINK_INTRO = "Über diesen Link kannst Du mir Deine Terminpräferenz mitteilen:";
+  const FRIST_TAGE = 5;
   const LINK_TEXT = "Termin auswählen";
   const LINK_OFFEN = "Nenne mir gern zwei bis drei Termine in den nächsten zwei Wochen, die Dir passen.";
   const FONT = "font-family:Aptos,Arial,Helvetica,sans-serif;font-size:11pt";
@@ -214,7 +232,8 @@
       position: String(vals.position || "").trim() || POSITION_DEFAULT,
       erstdatum: fmtDate(vals.erstdatum),
       termin: fmtTermin(vals.termin),
-      intro: absender ? `ich bin ${absender}, Hiring Manager, und führe das Erstgespräch mit Dir.` : "ich führe das Erstgespräch mit Dir.",
+      intro: absender ? `Ich bin ${absender} und führe das Erstgespräch mit Dir.` : "Ich führe das Erstgespräch mit Dir.",
+      frist: (() => { const d = new Date(); d.setDate(d.getDate() + FRIST_TAGE); return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.`; })(),
     };
     const P = (h) => `<p style="margin:0;${FONT}">${h || "&nbsp;"}</p>`;
     const text = [], html = [];
