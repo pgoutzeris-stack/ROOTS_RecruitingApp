@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
+           xsi:type="MailApp">
+  <Id>04976880-47b1-4e5c-9abe-8259d19b85ad</Id>
+  <Version>1.0.0.0</Version>
+  <ProviderName>ROOTS Brand Strategy Consultants GmbH</ProviderName>
+  <DefaultLocale>de-DE</DefaultLocale>
+  <DisplayName DefaultValue="ROOTS Recruiting"/>
+  <Description DefaultValue="Formuliert Absagen und Einladungen für Bewerber aus dem ROOTS-Recruiting-Tool in der neuen Nachricht."/>
+  <IconUrl DefaultValue="https://pgoutzeris-stack.github.io/ROOTS_RecruitingApp/outlook/icon-64.png"/>
+  <HighResolutionIconUrl DefaultValue="https://pgoutzeris-stack.github.io/ROOTS_RecruitingApp/outlook/icon-128.png"/>
+  <SupportUrl DefaultValue="https://www.roots-consultants.com/"/>
+  <AppDomains>
+    <AppDomain>https://pgoutzeris-stack.github.io</AppDomain>
+    <AppDomain>https://csmguwcvzreefluhahyu.supabase.co</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Mailbox"/>
+  </Hosts>
+  <Requirements>
+    <Sets>
+      <Set Name="Mailbox" MinVersion="1.1"/>
+    </Sets>
+  </Requirements>
+  <FormSettings>
+    <Form xsi:type="ItemEdit">
+      <DesktopSettings>
+        <SourceLocation DefaultValue="https://pgoutzeris-stack.github.io/ROOTS_RecruitingApp/outlook/taskpane.html"/>
+      </DesktopSettings>
+    </Form>
+  </FormSettings>
+  <Permissions>ReadWriteItem</Permissions>
+  <Rule xsi:type="RuleCollection" Mode="Or">
+    <Rule xsi:type="ItemIs" ItemType="Message" FormType="Edit"/>
+  </Rule>
+  <DisableEntityHighlighting>false</DisableEntityHighlighting>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Requirements>
+      <bt:Sets DefaultMinVersion="1.3">
+        <bt:Set Name="Mailbox"/>
+      </bt:Sets>
+    </Requirements>
+    <Hosts>
+      <Host xsi:type="MailHost">
+        <DesktopFormFactor>
+          <FunctionFile resid="commandsUrl"/>
+          <ExtensionPoint xsi:type="MessageComposeCommandSurface">
+            <OfficeTab id="TabDefault">
+              <Group id="rootsRecGroup">
+                <Label resid="groupLabel"/>
+                <Control xsi:type="Button" id="rootsRecPane">
+                  <Label resid="paneLabel"/>
+                  <Supertip>
+                    <Title resid="paneLabel"/>
+                    <Description resid="paneTip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="icon16"/>
+                    <bt:Image size="32" resid="icon32"/>
+                    <bt:Image size="80" resid="icon80"/>
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <SourceLocation resid="taskpaneUrl"/>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="rootsRecStdAbsage">
+                  <Label resid="absageLabel"/>
+                  <Supertip>
+                    <Title resid="absageLabel"/>
+                    <Description resid="absageTip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="icon16"/>
+                    <bt:Image size="32" resid="icon32"/>
+                    <bt:Image size="80" resid="icon80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>insertStandardAbsage</FunctionName>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="rootsRecStdEinladung">
+                  <Label resid="einladungLabel"/>
+                  <Supertip>
+                    <Title resid="einladungLabel"/>
+                    <Description resid="einladungTip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="icon16"/>
+                    <bt:Image size="32" resid="icon32"/>
+                    <bt:Image size="80" resid="icon80"/>
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>insertStandardEinladung</FunctionName>
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="icon16" DefaultValue="https://pgoutzeris-stack.github.io/ROOTS_RecruitingApp/outlook/icon-16.png"/>
+        <bt:Image id="icon32" DefaultValue="https://pgoutzeris-stack.github.io/ROOTS_RecruitingApp/outlook/icon-32.png"/>
+        <bt:Image id="icon80" DefaultValue="https://pgoutzeris-stack.github.io/ROOTS_RecruitingApp/outlook/icon-80.png"/>
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="taskpaneUrl" DefaultValue="https://pgoutzeris-stack.github.io/ROOTS_RecruitingApp/outlook/taskpane.html"/>
+        <bt:Url id="commandsUrl" DefaultValue="https://pgoutzeris-stack.github.io/ROOTS_RecruitingApp/outlook/commands.html"/>
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="groupLabel" DefaultValue="ROOTS Recruiting"/>
+        <bt:String id="paneLabel" DefaultValue="Bewerber"/>
+        <bt:String id="absageLabel" DefaultValue="Standard-Absage"/>
+        <bt:String id="einladungLabel" DefaultValue="Standard-Einladung"/>
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="paneTip" DefaultValue="Absage oder Einladung zum Zweitgespräch für einen Bewerber aus dem Recruiting-Tool"/>
+        <bt:String id="absageTip" DefaultValue="Standardtext Absage einfügen"/>
+        <bt:String id="einladungTip" DefaultValue="Standardtext Einladung zum Erstgespräch einfügen"/>
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>
