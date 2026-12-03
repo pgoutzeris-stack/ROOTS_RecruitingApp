@@ -19,19 +19,19 @@
   const ORDER = ["new", "screening", "erst", "zweit", "dritt", "offer", "hired"];
   const NO = new Set(["absage", "absage_kurz", "absage_zweit"]);
   const GROUPS = [
-    { title: "Organisatorisch", icon: "fa-clipboard-question", kinds: ["ansprache"] },
-    { title: "Einladungen", icon: "fa-calendar-plus", kinds: ["erst", "zweit"] },
-    { title: "Absagen", icon: "fa-user-xmark", kinds: ["absage_kurz", "absage", "absage_zweit"] },
+    { title: "Organisatorisch", icon: "fa-building", kinds: ["ansprache"] },
+    { title: "Einladungen", icon: "fa-calendar-check", kinds: ["erst", "zweit"] },
+    { title: "Absagen", icon: "fa-circle-xmark", kinds: ["absage_kurz", "absage", "absage_zweit"] },
   ];
   const GROUP_OF = { ansprache: "", erst: "Einladung", zweit: "Einladung", absage_kurz: "Absage", absage: "Absage", absage_zweit: "Absage" };
   const fullLabel = (k) => [GROUP_OF[k], T.label(k)].filter(Boolean).join(" ").replace("Absage Nach", "Absage nach");
-  const HINT = {
-    ansprache: "",
-    erst: "Mit Bookings-Link",
-    zweit: "Mit Bookings-Link",
-    absage_kurz: "",
-    absage: "Mit Datum des Erstgesprächs",
-    absage_zweit: "",
+  const KIND_ICON = {
+    ansprache: "fa-building-user",
+    erst: "fa-handshake",
+    zweit: "fa-people-group",
+    absage_kurz: "fa-envelope-open-text",
+    absage: "fa-handshake-slash",
+    absage_zweit: "fa-users-slash",
   };
   const PLATFORM = /(stepstone|linkedin|indeed|xing|join\.com|personio|softgarden|workday|greenhouse|recruitee|smartrecruiters|kununu|absolventa|jobware|monster)/i;
   const NOREPLY = /^(no-?reply|noreply|donotreply|jobs?|bewerbung(en)?|karriere|careers?|notifications?|info|mailer)$/i;
@@ -307,13 +307,13 @@
   function renderSteps() {
     const sug = suggest(st.person);
     let i = 0;
-    $("steps").innerHTML = GROUPS.map((g) => `<div class="grp-title"><i class="fa-solid ${g.icon}"></i>${esc(g.title)}</div>` + g.kinds.map((k, j) => {
+    $("steps").innerHTML = GROUPS.map((g) => `<div class="grp-title"><i class="fa-solid ${g.icon}"></i>${esc(g.title)}</div>` + g.kinds.map((k) => {
       const done = st.sent.has(k), busy = st.busy === k, no = NO.has(k);
       const cls = ["step", no ? "no" : "", k === sug ? "sug" : "", done ? "done" : ""].filter(Boolean).join(" ");
-      const dot = done ? '<i class="fa-solid fa-check"></i>' : g.kinds.length > 1 ? String(j + 1) : `<i class="fa-solid ${g.icon}"></i>`;
+      const dot = `<i class="fa-solid ${done ? "fa-check" : KIND_ICON[k]}"></i>`;
       return `<div class="${cls}" style="animation-delay:${i++ * 45}ms">
         <span class="dot">${dot}</span>
-        <span><span class="step-label">${esc(T.label(k))}</span>${k === sug || HINT[k] ? `<br><span class="step-hint${k === sug ? " sug" : ""}">${[k === sug ? "Vorschlag" : "", HINT[k]].filter(Boolean).map(esc).join(" · ")}</span>` : ""}</span>
+        <span><span class="step-label">${esc(T.label(k))}</span>${k === sug ? '<span class="sug-tag">Vorschlag</span>' : ""}</span>
         <button class="go" type="button" data-kind="${k}" aria-label="${esc(fullLabel(k))} öffnen"${st.busy ? " disabled" : ""}><i class="fa-solid ${busy ? "fa-circle-notch fa-spin" : done ? "fa-rotate-right" : "fa-arrow-right"}"></i></button>
       </div>`;
     }).join("")).join("");
