@@ -1,7 +1,9 @@
-/* ROOTS Recruiting: Outlook-Add-in im Verfassen-Fenster.
- * Liest Bewerber live aus recruiting.applicants (RLS: can_access_tool('recruiting')),
- * schlaegt je Bewerber die naechste Vorlage vor und fuellt An, Betreff und Text.
- * Bookings-Links je Nutzer in Office roamingSettings. Der Text kommt vor die Outlook-Signatur. Schreibt nichts in die DB. */
+/* ROOTS Recruiting: Outlook-Add-in (Lesen und Verfassen).
+ * 1. Erkennt den Bewerber aus der geoeffneten Mail (Absender, Empfaenger oder Mailtext).
+ * 2. Findet ihn in recruiting.applicants oder legt ihn nach Bestaetigung an.
+ * 3. Bietet die Vorlagen aus dem Leitfaden "Bewerberkommunikation" an und oeffnet die
+ *    Antwort (Lesen) bzw. fuellt die Nachricht (Verfassen). Fuehrt optional den Status mit.
+ * Rechte: Lesen can_access_tool('recruiting'), Anlegen/Aendern can_edit_tool('recruiting'). */
 (function () {
   "use strict";
 
@@ -10,10 +12,22 @@
   const T = window.RootsRecruitingTexts;
   const esc = T.esc;
   const COLS = "id,session_id,full_name,first_name,last_name,email,position_applied,role_title,pipeline_status,recommendation_last,updated_at";
-  const HIDDEN = new Set(["hired", "withdrawn"]);
   const STATUS = { new: "Neu", screening: "Screening", erst: "Erstgespräch", zweit: "Zweitgespräch", dritt: "Drittgespräch", offer: "Angebot", hired: "Eingestellt", rejected: "Abgelehnt", withdrawn: "Zurückgezogen" };
-  const ICON = { ansprache: "fa-paper-plane", erst: "fa-calendar-plus", zweit: "fa-calendar-plus", case: "fa-briefcase", absage: "fa-xmark", absage_kurz: "fa-xmark" };
+  const POSITION_DEFAULT = "Junior Marketing Consultant";
+  /* Status nach dem Oeffnen der Vorlage, nur vorwaerts (Absage immer) */
+  const NEXT_STATUS = { ansprache: "screening", erst: "erst", zweit: "zweit", absage: "rejected", absage_kurz: "rejected" };
+  const ORDER = ["new", "screening", "erst", "zweit", "dritt", "offer", "hired"];
   const NO = new Set(["absage", "absage_kurz"]);
+  const HINT = {
+    absage_kurz: "Bewerbung passt nicht",
+    ansprache: "Präsenz und Startdatum klären",
+    erst: "Bookings-Link Erstgespräch",
+    absage: "Nach Erst- oder Zweitgespräch",
+    zweit: "Bookings-Link Zweitgespräch",
+  };
+  const PLATFORM = /(stepstone|linkedin|indeed|xing|join\.com|personio|softgarden|workday|greenhouse|recruitee|smartrecruiters|kununu|absolventa|jobware|monster)/i;
+  const NOREPLY = /^(no-?reply|noreply|donotreply|jobs?|bewerbung(en)?|karriere|careers?|notifications?|info|mailer)$/i;
+  const OWN_DOMAIN = /@roots-consultants\.(com|de)$/i;
 
   const $ = (id) => document.getElementById(id);
   let storage;
@@ -23,9 +37,16 @@
   });
   const rec = () => sb.schema("recruiting");
 
-  const st = { view: /view=(termine|bookings)/.test(location.search) ? "bookings" : "bewerber", rows: [], erstDatum: {}, inserted: new Set(), busyKey: null, animate: true, loaded: false };
+  const st = {
+    mode: "read", rows: [], erstDatum: {}, uid: null,
+    detected: null,   // {first, last, email, source}
+    person: null,     // Bewerberzeile aus der DB
+    form: null,       // {mode:"new"|"edit", values}
+    sent: new Set(), busy: null,
+  };
   $("year").textContent = String(new Date().getFullYear());
 
+  /* ---------------------------------------------------------------- Hilfen --- */
   function toast(text, tone = "") {
     const icon = tone === "ok" ? "fa-circle-check" : tone === "err" ? "fa-circle-exclamation" : "fa-circle-info";
     const el = document.createElement("div");
@@ -40,36 +61,79 @@
     });
   }
   const unwrap = ({ data, error }) => { if (error) throw new Error(error.message); return data; };
-
+  const low = (s) => String(s || "").trim().toLowerCase();
   const nameOf = (a) => [a.first_name, a.last_name].filter((s) => String(s || "").trim()).join(" ") || a.full_name || "";
+  const firstOf = (a) => String(a.first_name || "").trim() || String(a.full_name || "").trim().split(/\s+/)[0] || "";
   const positionOf = (a) => a.position_applied || a.role_title || "";
+  const initials = (n) => String(n || "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
+  const isEmail = (s) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(String(s || "").trim());
+  const today = () => new Date().toISOString().slice(0, 10);
 
-  const vornameOf = (a) => String(a.first_name || "").trim() || String(a.full_name || "").trim().split(/\s+/)[0] || "";
-  const hadInterview = (a) => !!(a.session_id && st.erstDatum[a.session_id]) || ["erst", "zweit", "dritt", "offer"].includes(a.pipeline_status);
+  /* ------------------------------------------------------------- Erkennung --- */
+  /** "Weber, Lea" / "Lea Weber via LinkedIn" / "Lea Weber (Bewerbung)" -> {first, last} */
+  function splitName(raw) {
+    const n = String(raw || "").replace(/["']/g, "").replace(/\s+via\s+.*$/i, "").replace(/\(.*?\)/g, "").replace(/\s+/g, " ").trim();
+    if (!n || n.includes("@")) return { first: "", last: "" };
+    if (n.includes(",")) { const [l, f] = n.split(",").map((x) => x.trim()); return { first: f || "", last: l || "" }; }
+    const parts = n.split(" ");
+    if (parts.length === 1) return { first: parts[0], last: "" };
+    return { first: parts.slice(0, -1).join(" "), last: parts[parts.length - 1] };
+  }
 
-  /** Naechste Vorlage aus Empfehlung und Pipeline-Status. */
-  function suggest(a) {
-    const r = a.recommendation_last || "", p = a.pipeline_status;
-    if (p === "rejected" || r === "Nicht passend" || r === "Nicht einstellen") return hadInterview(a) ? "absage" : "absage_kurz";
-    if (r === "Zum Drittgespräch einladen" || p === "dritt") return "case";
-    if (r === "Zum Zweitgespräch einladen" || p === "zweit") return "zweit";
-    if (p === "erst") return "erst";
-    if (p === "new" || p === "screening" || !p) return "ansprache";
+  const looksLikeService = (addr) => {
+    const a = low(addr);
+    return !a || OWN_DOMAIN.test(a) || PLATFORM.test(a) || NOREPLY.test(a.split("@")[0]);
+  };
+
+  /** Bewerber im Mailtext: weitergeleitete Mail oder Jobportal-Formular. */
+  function fromBody(text, skip) {
+    const t = String(text || "");
+    const fwd = /(?:^|\n)\s*(?:Von|From)\s*:\s*"?([^"<\n]*?)"?\s*<([^>\s]+@[^>\s]+)>/i.exec(t);
+    if (fwd && !looksLikeService(fwd[2])) return { ...splitName(fwd[1]), email: fwd[2].trim(), source: "weitergeleiteter Mail" };
+    const mails = [...t.matchAll(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g)].map((m) => m[0]).filter((m) => !looksLikeService(m) && low(m) !== low(skip));
+    const vn = /Vorname\s*:\s*([^\n]+)/i.exec(t), nn = /Nachname\s*:\s*([^\n]+)/i.exec(t);
+    const full = /(?:^|\n)\s*(?:Name|Bewerber(?:in)?|Kandidat(?:in)?)\s*:\s*([^\n]+)/i.exec(t);
+    const name = vn || nn ? { first: (vn?.[1] || "").trim(), last: (nn?.[1] || "").trim() } : full ? splitName(full[1]) : { first: "", last: "" };
+    if (!mails.length && !name.first && !name.last) return null;
+    return { ...name, email: mails[0] || "", source: "Mailtext" };
+  }
+
+  async function detect() {
+    const item = Office.context.mailbox.item;
+    st.mode = item.to?.setAsync ? "compose" : "read";
+    let who = null;
+    if (st.mode === "read") {
+      const f = item.from || item.sender || {};
+      if (!looksLikeService(f.emailAddress)) who = { ...splitName(f.displayName), email: f.emailAddress || "", source: "Absender" };
+      if (!who || !who.first || !who.last) {
+        let body = "";
+        try { body = await call(item.body.getAsync.bind(item.body), Office.CoercionType.Text); } catch (_) { /* ohne Text */ }
+        const b = fromBody(body, f.emailAddress);
+        if (b) who = who ? { ...who, first: who.first || b.first, last: who.last || b.last } : b;
+      }
+    } else {
+      try {
+        const to = await call(item.to.getAsync.bind(item.to));
+        const r = (to || []).find((x) => !OWN_DOMAIN.test(x.emailAddress || ""));
+        if (r) who = { ...splitName(r.displayName), email: r.emailAddress || "", source: "Empfänger" };
+      } catch (_) { /* leer */ }
+    }
+    st.detected = who;
+  }
+
+  function match(d) {
+    if (!d) return null;
+    if (d.email) { const m = st.rows.find((a) => low(a.email) === low(d.email)); if (m) return m; }
+    if (d.first && d.last) {
+      const full = low(`${d.first} ${d.last}`);
+      return st.rows.find((a) => low(nameOf(a)) === full || low(a.full_name) === full) || null;
+    }
     return null;
   }
 
-  const bookingsLink = (kind) => {
-    if (!["erst", "zweit", "case"].includes(kind)) return "";
-    const rs = Office.context?.roamingSettings;
-    return rs ? (rs.get("bookings_" + kind) || rs.get("bookings_erst") || "").trim() : "";
-  };
-
-  /* ----------------------------------------------------------- Ansichten --- */
+  /* --------------------------------------------------------------- Laden --- */
   function showLogin(err = "") {
-    if (st.view !== "bewerber") return;
-    $("app").hidden = true;
-    $("reload").hidden = true;
-    $("foot-actions").hidden = true;
+    $("app").hidden = true; $("reload").hidden = true; $("foot-actions").hidden = true;
     $("login").hidden = false;
     $("login-err").hidden = !err;
     $("login-err").innerHTML = err ? `<i class="fa-solid fa-circle-exclamation"></i>${esc(err)}` : "";
@@ -79,170 +143,311 @@
   }
 
   async function load() {
-    if (st.view !== "bewerber") return;
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return showLogin();
-    $("login").hidden = true;
-    $("app").hidden = false;
-    $("reload").hidden = false;
-    $("foot-actions").hidden = false;
+    st.uid = session.user.id;
+    $("login").hidden = true; $("app").hidden = false; $("reload").hidden = false; $("foot-actions").hidden = false;
     $("who").textContent = session.user.email;
     $("reload").classList.add("spin");
-    if (!st.loaded) $("lists").innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+    $("person").innerHTML = '<div class="skel"></div>';
     try {
       const [rows, interviews] = await Promise.all([
-        rec().from("applicants").select(COLS).order("updated_at", { ascending: false }).limit(500).then(unwrap),
-        rec().from("interviews").select("session_id,datum:erst->meta->>datum").limit(1000).then(unwrap),
+        rec().from("applicants").select(COLS).order("updated_at", { ascending: false }).limit(1000).then(unwrap),
+        rec().from("interviews").select("session_id,datum:erst->meta->>datum").limit(2000).then(unwrap),
+        detect(),
       ]);
-      st.rows = (rows || []).filter((a) => !HIDDEN.has(a.pipeline_status));
+      st.rows = rows || [];
       st.erstDatum = Object.fromEntries((interviews || []).filter((i) => i.session_id && i.datum).map((i) => [i.session_id, i.datum]));
-      st.loaded = true;
-      if (!rows?.length) {
-        $("lists").innerHTML = '<div class="empty"><i class="fa-solid fa-lock"></i>Kein Zugriff auf das Recruiting-Tool</div>';
-        return;
-      }
     } catch (e) {
       if (/JWT|token/i.test(e.message)) { await sb.auth.signOut(); return showLogin(); }
-      $("lists").innerHTML = `<div class="empty"><i class="fa-solid fa-triangle-exclamation"></i>${esc(e.message)}</div>`;
+      $("person").innerHTML = `<div class="empty"><i class="fa-solid fa-triangle-exclamation"></i>${esc(e.message)}</div>`;
       return;
     } finally {
       $("reload").classList.remove("spin");
     }
-    st.animate = true;
-    render();
+    st.person = match(st.detected);
+    st.form = st.person ? null : st.detected ? { mode: "new", values: fromDetected(st.detected) } : null;
+    st.sent.clear();
+    renderPerson(); renderSteps();
   }
 
-  const delay = (i) => (st.animate ? ` style="animation-delay:${Math.min(i, 12) * 40}ms"` : ' style="animation-duration:0s"');
+  const fromDetected = (d) => ({ first: d.first || "", last: d.last || "", email: d.email || "", position: POSITION_DEFAULT, source: d.source, orig: { first: d.first || "", last: d.last || "", email: d.email || "" } });
+  const blank = () => ({ first: "", last: "", email: "", position: POSITION_DEFAULT });
 
-  function card(a, i) {
-    const sug = suggest(a);
-    const busy = st.busyKey && st.busyKey.startsWith(a.id + ":");
-    const done = sug && st.inserted.has(a.id + ":" + sug);
-    const main = sug ? `<button type="button" class="act sug${NO.has(sug) ? " no" : ""}${done ? " done" : ""}" data-id="${esc(a.id)}" data-kind="${sug}"${st.busyKey ? " disabled" : ""}><i class="fa-solid ${done ? "fa-check" : busy ? "fa-circle-notch fa-spin" : ICON[sug]}"></i>${esc(T.label(sug))}</button>` : "";
-    const others = T.MAIL_KINDS.filter((k) => k !== sug);
-    const more = `<select class="more" data-id="${esc(a.id)}" aria-label="Andere Vorlage"${st.busyKey ? " disabled" : ""}><option value="">${sug ? "Andere Vorlage" : "Vorlage wählen"}</option>${others.map((k) => `<option value="${k}">${esc(T.label(k))}${st.inserted.has(a.id + ":" + k) ? " ✓" : ""}</option>`).join("")}</select>`;
-    const erst = a.session_id && st.erstDatum[a.session_id];
-    return `<div class="item"${delay(i)}>
-      <span class="ic${NO.has(sug) ? " no" : ""}"><i class="fa-solid ${NO.has(sug) ? "fa-user-xmark" : sug ? "fa-user-check" : "fa-user"}"></i></span>
-      <span>
-        <span class="row"><span class="subject">${esc(nameOf(a) || "Ohne Namen")}</span><span class="tag tag-std">${esc(STATUS[a.pipeline_status] || a.pipeline_status || "Neu")}</span></span>
-        ${positionOf(a) ? `<span class="cust">${esc(positionOf(a))}</span>` : ""}
-        <span class="meta">${a.email ? `<span><i class="fa-regular fa-envelope"></i>${esc(a.email)}</span>` : '<span class="tag tag-bad">Keine E-Mail</span>'}${erst ? `<span><i class="fa-regular fa-calendar"></i>Erstgespräch ${esc(T.fmtDate(erst))}</span>` : ""}</span>
-        <span class="acts">${main}${more}</span>
-      </span>
+  /* ------------------------------------------------------------ Bewerber --- */
+  function lockSteps(on) { $("steps").classList.toggle("locked", on); $("lock-note").hidden = !on; }
+
+  function renderPerson() {
+    const box = $("person");
+    if (st.form) {
+      const v = st.form.values, isNew = st.form.mode === "new";
+      const ch = (k) => (v.orig && String(v.orig[k] ?? "") !== String(v[k] ?? "") ? "changed" : "");
+      box.innerHTML = `<form class="who-card" id="pform" novalidate>
+        <div class="who-top" style="margin-bottom:12px">
+          <div class="avatar new" id="pf-av">${esc(initials(`${v.first} ${v.last}`))}</div>
+          <div><div class="who-name">${isNew ? "Neuer Bewerber" : "Bewerber bearbeiten"}</div>
+          <div class="who-tags" style="margin-top:4px">${isNew ? '<span class="tag tag-warn"><i class="fa-solid fa-circle-plus"></i>Noch nicht im Tool</span>' : ""}${v.source ? `<span class="tag tag-std"><i class="fa-solid fa-wand-magic-sparkles"></i>Aus ${esc(v.source)}</span>` : ""}</div></div>
+        </div>
+        <div class="grid2">
+          <label class="field"><span class="flabel">Vorname</span><input name="first" value="${esc(v.first)}" class="${ch("first")}" autocomplete="off"></label>
+          <label class="field"><span class="flabel">Nachname</span><input name="last" value="${esc(v.last)}" class="${ch("last")}" autocomplete="off"></label>
+        </div>
+        <label class="field"><span class="flabel">E-Mail</span><input name="email" type="email" value="${esc(v.email)}" class="${ch("email")}" autocomplete="off"></label>
+        <label class="field"><span class="flabel">Position</span><input name="position" value="${esc(v.position)}" autocomplete="off"></label>
+        <label class="confirm"><input type="checkbox" name="ok"><span>Name und E-Mail geprüft</span></label>
+        <button class="btn-primary" type="submit" disabled><i class="fa-solid ${isNew ? "fa-user-plus" : "fa-floppy-disk"}"></i>${isNew ? "Im Recruiting-Tool anlegen" : "Speichern"}</button>
+        <div class="who-acts" style="justify-content:center">${st.person ? '<button class="btn-ghost" type="button" data-act="cancel"><i class="fa-solid fa-xmark"></i>Abbrechen</button>' : ""}<button class="btn-ghost" type="button" data-act="pick"><i class="fa-solid fa-magnifying-glass"></i>Vorhandenen wählen</button></div>
+      </form>`;
+      const f = $("pform");
+      const sync = () => {
+        const ok = f.ok.checked && f.first.value.trim() && f.last.value.trim() && isEmail(f.email.value);
+        f.querySelector("button[type=submit]").disabled = !ok || st.busy === "save";
+      };
+      f.addEventListener("input", (ev) => {
+        const n = ev.target.name;
+        if (n && n !== "ok") {
+          v[n] = ev.target.value;
+          if (v.orig && n in v.orig) ev.target.classList.toggle("changed", String(v.orig[n]) !== ev.target.value);
+          f.ok.checked = false; // nach jeder Aenderung neu bestaetigen
+          $("pf-av").textContent = initials(`${v.first} ${v.last}`);
+        }
+        sync();
+      });
+      f.addEventListener("change", sync);
+      f.addEventListener("submit", (ev) => { ev.preventDefault(); if (!f.querySelector("button[type=submit]").disabled) savePerson(); });
+      sync();
+      lockSteps(true);
+      return;
+    }
+    if (!st.person) {
+      box.innerHTML = `<div class="who-card"><div class="empty" style="padding:6px 0 14px"><i class="fa-regular fa-user"></i>Kein Bewerber in dieser Mail erkannt</div>
+        <button class="btn-primary" type="button" data-act="pick"><i class="fa-solid fa-magnifying-glass"></i>Bewerber wählen</button>
+        <button class="btn-line" type="button" data-act="new"><i class="fa-solid fa-user-plus"></i>Neu anlegen</button></div>`;
+      lockSteps(true);
+      return;
+    }
+    const a = st.person, erst = a.session_id && st.erstDatum[a.session_id];
+    const diff = st.detected?.email && a.email && low(st.detected.email) !== low(a.email);
+    box.innerHTML = `<div class="who-card">
+      <div class="who-top">
+        <div class="avatar">${esc(initials(nameOf(a)))}</div>
+        <div style="min-width:0"><div class="who-name">${esc(nameOf(a) || "Ohne Namen")}</div>
+        <div class="who-sub">${a.email ? esc(a.email) : '<span class="tag tag-bad">Keine E-Mail</span>'}</div></div>
+      </div>
+      <div class="who-tags">
+        <span class="tag tag-std">${esc(STATUS[a.pipeline_status] || a.pipeline_status || "Neu")}</span>
+        ${positionOf(a) ? `<span class="tag tag-ok">${esc(positionOf(a))}</span>` : ""}
+        ${erst ? `<span class="tag tag-ok"><i class="fa-regular fa-calendar"></i>Erstgespräch ${esc(T.fmtDate(erst))}</span>` : ""}
+        ${a.recommendation_last ? `<span class="tag tag-std">${esc(a.recommendation_last)}</span>` : ""}
+        ${diff ? `<span class="tag tag-warn">${st.mode === "compose" ? "Empfänger" : "Absender"} ${esc(st.detected.email)}</span>` : ""}
+      </div>
+      <div class="who-acts">
+        <button class="btn-ghost" type="button" data-act="edit"><i class="fa-solid fa-pen"></i>Bearbeiten</button>
+        <button class="btn-ghost" type="button" data-act="pick"><i class="fa-solid fa-arrow-right-arrow-left"></i>Anderer Bewerber</button>
+      </div>
     </div>`;
+    lockSteps(!a.email);
   }
 
-  function render() {
-    if (!st.loaded) return;
-    const q = $("search").value.trim().toLowerCase();
-    const rows = st.rows.filter((a) => !q || [nameOf(a), a.email, positionOf(a)].some((v) => String(v || "").toLowerCase().includes(q)));
-    const groups = [
-      [["ansprache"], "Erstansprache", "fa-paper-plane"],
-      [["erst"], "Erstgespräch", "fa-calendar-plus"],
-      [["zweit"], "Zweitgespräch", "fa-user-check"],
-      [["case"], "Case Interview", "fa-briefcase"],
-      [["absage", "absage_kurz"], "Absage", "fa-user-xmark"],
-      [[null], "Weitere Bewerber", "fa-users"],
-    ];
-    let i = 0;
-    const html = groups.map(([kind, title, icon]) => {
-      const list = rows.filter((a) => kind.includes(suggest(a)));
-      if (!list.length) return "";
-      return `<div class="sec"><i class="fa-solid ${icon}"></i>${esc(title)}<span class="count">${list.length}</span></div><div class="list">${list.map((a) => card(a, i++)).join("")}</div>`;
+  async function savePerson() {
+    const v = st.form.values, isNew = st.form.mode === "new";
+    const first = v.first.trim(), last = v.last.trim(), email = v.email.trim(), position = v.position.trim() || POSITION_DEFAULT;
+    if (isNew) {
+      const dup = st.rows.find((a) => low(a.email) === low(email));
+      if (dup) { st.person = dup; st.form = null; renderPerson(); renderSteps(); return toast("Bewerber war schon im Tool", "ok"); }
+    }
+    st.busy = "save";
+    const btn = $("pform").querySelector("button[type=submit]");
+    btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>Speichern';
+    const payload = { first_name: first, last_name: last, full_name: `${first} ${last}`, email, position_applied: position, updated_by: st.uid };
+    try {
+      let row;
+      if (isNew) {
+        row = await rec().from("applicants").insert({ ...payload, role_title: position, application_source: "E-Mail", application_date: today(), pipeline_status: "new", created_by: st.uid }).select(COLS).single().then(unwrap);
+        st.rows.unshift(row);
+      } else {
+        row = await rec().from("applicants").update(payload).eq("id", st.person.id).select(COLS).single().then(unwrap);
+        st.rows = st.rows.map((a) => (a.id === row.id ? row : a));
+      }
+      st.person = row; st.form = null;
+      toast(isNew ? `${first} ${last} im Recruiting-Tool angelegt` : "Gespeichert", "ok");
+    } catch (e) {
+      st.busy = null;
+      toast(/row-level|permission|0 rows|coerce/i.test(e.message) ? "Keine Schreibrechte im Recruiting-Tool" : e.message, "err");
+      renderPerson();
+      return;
+    }
+    st.busy = null;
+    renderPerson(); renderSteps();
+  }
+
+  /* ------------------------------------------------------------- Schritte --- */
+  function suggest(a) {
+    if (!a) return null;
+    const r = a.recommendation_last || "", p = a.pipeline_status || "new";
+    if (["rejected", "withdrawn", "hired", "offer"].includes(p)) return null;
+    if (r === "Nicht passend" || r === "Nicht einstellen") return "absage";
+    if (r === "Zum Zweitgespräch einladen") return "zweit";
+    if (p === "new") return "ansprache";
+    if (p === "screening") return "erst";
+    return null;
+  }
+
+  function renderSteps() {
+    const sug = suggest(st.person);
+    let n = 0;
+    $("steps").innerHTML = T.MAIL_KINDS.map((k, i) => {
+      const done = st.sent.has(k), busy = st.busy === k, no = NO.has(k);
+      if (!no) n++;
+      const cls = ["step", no ? "no" : "", k === sug ? "sug" : "", done ? "done" : ""].filter(Boolean).join(" ");
+      const dot = done ? '<i class="fa-solid fa-check"></i>' : no ? '<i class="fa-solid fa-xmark"></i>' : String(n);
+      return `<div class="${cls}" style="animation-delay:${i * 50}ms">
+        <span class="dot">${dot}</span>
+        <span><span class="step-label">${esc(T.label(k))}</span><br><span class="step-hint${k === sug ? " sug" : ""}">${k === sug ? "Vorschlag · " : ""}${esc(HINT[k])}</span></span>
+        <button class="go" type="button" data-kind="${k}" aria-label="${esc(T.label(k))} öffnen"${st.busy ? " disabled" : ""}><i class="fa-solid ${busy ? "fa-circle-notch fa-spin" : done ? "fa-rotate-right" : "fa-arrow-right"}"></i></button>
+      </div>`;
     }).join("");
-    $("lists").innerHTML = html || `<div class="empty"><i class="fa-solid ${q ? "fa-magnifying-glass" : "fa-inbox"}"></i>${q ? "Keine Treffer" : "Keine offenen Bewerber"}</div>`;
-    st.animate = false;
   }
 
-  /* ------------------------------------------------------------ Einfuegen --- */
-  async function insert(id, kind) {
-    const key = id + ":" + kind;
-    if (st.busyKey) return;
-    const a = st.rows.find((x) => x.id === id);
-    if (!a) return;
-    const item = Office.context?.mailbox?.item;
-    if (!item || !item.to?.setAsync) return toast("Nur im Fenster einer neuen Nachricht verfügbar", "err");
-    st.busyKey = key;
-    render();
+  const bookingsLink = (kind) => {
+    if (!["erst", "zweit"].includes(kind)) return "";
+    const rs = Office.context?.roamingSettings;
+    return rs ? (rs.get("bookings_" + kind) || rs.get("bookings_erst") || "").trim() : "";
+  };
+
+  async function send(kind) {
+    const a = st.person;
+    if (!a || st.busy) return;
+    if (!a.email) return toast("Beim Bewerber fehlt die E-Mail", "err");
+    st.busy = kind; renderSteps();
     try {
       const mail = T.build(kind, {
-        name: nameOf(a), vorname: vornameOf(a), position: positionOf(a),
+        name: nameOf(a), vorname: firstOf(a), position: positionOf(a),
         erstdatum: a.session_id ? st.erstDatum[a.session_id] : "",
         absender: Office.context.mailbox.userProfile?.displayName || "",
         link: bookingsLink(kind),
       });
-      if (a.email) await call(item.to.setAsync.bind(item.to), [{ displayName: nameOf(a) || a.email, emailAddress: a.email }]);
-      await call(item.subject.setAsync.bind(item.subject), mail.subject);
-      await call(item.body.prependAsync.bind(item.body), mail.html, { coercionType: Office.CoercionType.Html });
-      st.inserted.add(key);
-      const miss = [!a.email && "Empfänger fehlt", mail.needsLink && !mail.hasLink && "Bookings-Link fehlt"].filter(Boolean);
-      toast(`${T.label(kind)}${a.email ? " für " + nameOf(a) : ""} eingefügt${miss.length ? " · " + miss.join(" · ") : ""}`, miss.length ? "err" : "ok");
+      const item = Office.context.mailbox.item;
+      if (st.mode === "compose") {
+        const to = await call(item.to.getAsync.bind(item.to));
+        if (!(to || []).some((r) => low(r.emailAddress) === low(a.email))) await call(item.to.setAsync.bind(item.to), [{ displayName: nameOf(a), emailAddress: a.email }]);
+        const subj = await call(item.subject.getAsync.bind(item.subject));
+        if (!String(subj || "").trim()) await call(item.subject.setAsync.bind(item.subject), mail.subject);
+        await call(item.body.prependAsync.bind(item.body), mail.html, { coercionType: Office.CoercionType.Html });
+      } else {
+        const sender = low((item.from || item.sender || {}).emailAddress);
+        if (sender === low(a.email)) item.displayReplyForm({ htmlBody: mail.html });
+        else Office.context.mailbox.displayNewMessageForm({ toRecipients: [a.email], subject: mail.subject, htmlBody: mail.html });
+      }
+      st.sent.add(kind);
+      const notes = [];
+      const noLink = mail.needsLink && !mail.hasLink;
+      if (noLink) notes.push("Bookings-Link fehlt");
+      const moved = $("track").checked ? await advance(a, kind) : null;
+      if (moved) notes.push("Status: " + STATUS[moved]);
+      toast(`${T.label(kind)} ${st.mode === "compose" ? "eingefügt" : "geöffnet"}${notes.length ? " · " + notes.join(" · ") : ""}`, noLink ? "err" : "ok");
     } catch (e) {
       toast(e.message || String(e), "err");
     } finally {
-      st.busyKey = null;
-      render();
+      st.busy = null;
+      renderPerson(); renderSteps();
     }
   }
 
-
-  /* --------------------------------------------------------------- Bookings --- */
-  const BK = ["erst", "zweit", "case"];
-
-  function setView(v) {
-    st.view = v;
-    $("tab-bew").classList.toggle("on", v === "bewerber");
-    $("tab-term").classList.toggle("on", v === "bookings");
-    $("termine").hidden = v !== "bookings";
-    if (v === "bookings") {
-      $("login").hidden = true; $("app").hidden = true; $("foot-actions").hidden = true; $("reload").hidden = true;
-      const rs = Office.context?.roamingSettings;
-      for (const k of BK) $("bk-" + k).value = rs?.get("bookings_" + k) || "";
-      $("bk-erst").focus();
-    } else {
-      load().catch((e) => toast(e.message, "err"));
+  async function advance(a, kind) {
+    const next = NEXT_STATUS[kind];
+    if (!next || a.pipeline_status === next) return null;
+    if (next !== "rejected" && ORDER.indexOf(a.pipeline_status) >= ORDER.indexOf(next)) return null;
+    try {
+      const row = await rec().from("applicants").update({ pipeline_status: next, updated_by: st.uid }).eq("id", a.id).select(COLS).single().then(unwrap);
+      st.person = row; st.rows = st.rows.map((x) => (x.id === row.id ? row : x));
+      return next;
+    } catch (e) {
+      toast("Status nicht gesetzt: " + e.message, "err");
+      return null;
     }
   }
 
-  $("termine").addEventListener("submit", (ev) => {
+  /* ------------------------------------------------------------- Blaetter --- */
+  function openSheet(id) { $(id).classList.add("open"); $(id).setAttribute("aria-hidden", "false"); }
+  function closeSheet(id) { $(id).classList.remove("open"); $(id).setAttribute("aria-hidden", "true"); }
+  document.querySelectorAll(".sheet").forEach((s) => s.addEventListener("click", (ev) => { if (ev.target === s || ev.target.closest("[data-close]")) closeSheet(s.id); }));
+
+  function renderPick() {
+    const q = low($("search").value);
+    const rows = st.rows.filter((a) => !q || [nameOf(a), a.email].some((v) => low(v).includes(q))).slice(0, 60);
+    $("pick-list").innerHTML = rows.length ? rows.map((a, i) => `<button type="button" class="pick-item" data-id="${esc(a.id)}" style="animation-delay:${Math.min(i, 10) * 30}ms">
+        <span class="avatar">${esc(initials(nameOf(a)))}</span>
+        <span style="min-width:0"><span class="subject">${esc(nameOf(a) || "Ohne Namen")}</span><span class="who-sub">${esc(a.email || "Keine E-Mail")} · ${esc(STATUS[a.pipeline_status] || "Neu")}</span></span>
+      </button>`).join("") : '<div class="empty"><i class="fa-solid fa-magnifying-glass"></i>Keine Treffer</div>';
+  }
+
+  $("person").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-act]");
+    if (!b) return;
+    const act = b.dataset.act;
+    if (act === "pick") { $("search").value = ""; renderPick(); openSheet("picker"); setTimeout(() => $("search").focus(), 300); }
+    if (act === "new") { st.form = { mode: "new", values: st.detected ? fromDetected(st.detected) : blank() }; renderPerson(); }
+    if (act === "edit") {
+      const a = st.person, sn = splitName(a.full_name);
+      const vals = { first: a.first_name || sn.first, last: a.last_name || sn.last, email: a.email || st.detected?.email || "", position: positionOf(a) || POSITION_DEFAULT };
+      st.form = { mode: "edit", values: { ...vals, orig: { first: vals.first, last: vals.last, email: a.email || "" } } };
+      renderPerson();
+    }
+    if (act === "cancel") { st.form = null; renderPerson(); renderSteps(); }
+  });
+  $("search").addEventListener("input", renderPick);
+  $("pick-list").addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-id]");
+    if (!b) return;
+    st.person = st.rows.find((a) => a.id === b.dataset.id) || null; st.form = null; st.sent.clear();
+    closeSheet("picker"); renderPerson(); renderSteps();
+  });
+  $("pick-new").addEventListener("click", () => {
+    closeSheet("picker");
+    st.form = { mode: "new", values: st.detected ? fromDetected(st.detected) : blank() };
+    renderPerson();
+  });
+  $("steps").addEventListener("click", (ev) => { const b = ev.target.closest("[data-kind]"); if (b && !b.disabled) send(b.dataset.kind); });
+
+  $("settings-btn").addEventListener("click", () => {
+    const rs = Office.context?.roamingSettings;
+    for (const k of ["erst", "zweit"]) $("bk-" + k).value = rs?.get("bookings_" + k) || "";
+    openSheet("settings");
+  });
+  $("bk-form").addEventListener("submit", (ev) => {
     ev.preventDefault();
     const rs = Office.context?.roamingSettings;
     if (!rs) return toast("Nur in Outlook verfügbar", "err");
-    for (const k of BK) {
+    for (const k of ["erst", "zweit"]) {
       const v = $("bk-" + k).value.trim();
       if (v && !T.validUrl(v)) { $("bk-" + k).focus(); return toast("Link muss mit https:// beginnen", "err"); }
     }
-    for (const k of BK) { const v = $("bk-" + k).value.trim(); if (v) rs.set("bookings_" + k, v); else rs.remove("bookings_" + k); }
-    rs.saveAsync((r) => toast(r.status === Office.AsyncResultStatus.Succeeded ? "Bookings-Links gespeichert" : "Speichern fehlgeschlagen", r.status === Office.AsyncResultStatus.Succeeded ? "ok" : "err"));
+    for (const k of ["erst", "zweit"]) { const v = $("bk-" + k).value.trim(); if (v) rs.set("bookings_" + k, v); else rs.remove("bookings_" + k); }
+    rs.saveAsync((r) => {
+      const ok = r.status === Office.AsyncResultStatus.Succeeded;
+      toast(ok ? "Bookings-Links gespeichert" : "Speichern fehlgeschlagen", ok ? "ok" : "err");
+      if (ok) closeSheet("settings");
+    });
   });
-  $("tab-bew").addEventListener("click", () => setView("bewerber"));
-  $("tab-term").addEventListener("click", () => setView("bookings"));
 
-  /* ------------------------------------------------------------ Ereignisse --- */
+  /* ------------------------------------------------------------ Anmeldung --- */
   $("login").addEventListener("submit", async (ev) => {
     ev.preventDefault();
     const btn = $("login").querySelector("button[type=submit]");
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>Anmelden';
+    btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i>Anmelden';
     const { error } = await sb.auth.signInWithPassword({ email: $("email").value.trim(), password: $("password").value });
-    btn.disabled = false;
-    btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i>Anmelden';
+    btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-right-to-bracket"></i>Anmelden';
     $("password").value = "";
     if (error) return showLogin(/invalid/i.test(error.message) ? "E-Mail oder Passwort falsch" : error.message);
     load();
   });
-  $("lists").addEventListener("click", (ev) => {
-    const b = ev.target.closest("[data-kind]");
-    if (b && !b.disabled) insert(b.dataset.id, b.dataset.kind);
-  });
-  $("lists").addEventListener("change", (ev) => {
-    const sel = ev.target.closest("select.more");
-    if (sel && sel.value) insert(sel.dataset.id, sel.value);
-  });
-  $("search").addEventListener("input", render);
   $("reload").addEventListener("click", () => load());
-  $("logout").addEventListener("click", async () => { await sb.auth.signOut(); st.loaded = false; showLogin(); });
+  $("logout").addEventListener("click", async () => { await sb.auth.signOut(); showLogin(); });
 
-  Office.onReady(() => setView(st.view));
+  Office.onReady(() => {
+    load().catch((e) => toast(e.message, "err"));
+    // Angeheftete Leiste: andere Mail gewaehlt, neu erkennen
+    try { Office.context.mailbox.addHandlerAsync(Office.EventType.ItemChanged, () => load().catch((e) => toast(e.message, "err"))); } catch (_) { /* nicht unterstuetzt */ }
+  });
 })();

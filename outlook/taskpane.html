@@ -26,7 +26,7 @@
 *{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:rgba(32,110,251,.5) transparent}
 html,body{height:100%}
 body{margin:0;background:var(--app-bg);color:var(--ink);font-family:'Circular Std',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;font-size:14px;line-height:1.5;display:flex;flex-direction:column}
-button,input{font-family:inherit}
+button,input,select{font-family:inherit}
 button{cursor:pointer}
 button:disabled{cursor:not-allowed}
 [hidden]{display:none!important}
@@ -108,25 +108,65 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:var(--shadow-focus
 .ic.no{background:var(--bad-bg);color:var(--bad-text)}
 
 
-/* Reiter */
-.tabs{display:flex;gap:4px;padding:10px 16px 0;background:var(--bg);border-bottom:1px solid var(--line)}
-.tab{border:none;background:transparent;color:var(--muted);font-size:.86rem;font-weight:500;padding:8px 12px 10px;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:8px;align-items:center;transition:color .2s}
-.tab:hover{color:var(--brand)}
-.tab.on{color:var(--brand);border-bottom-color:var(--brand)}
-/* Termine */
-.day{margin-bottom:6px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
-.chip{height:32px;padding:0 .8rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-size:.82rem;font-variant-numeric:tabular-nums;transition:all .15s}
-.chip:hover:not(:disabled){background:var(--brand-light);color:var(--brand);border-color:transparent}
-.chip.on{background:var(--brand);color:#fff;border-color:transparent}
-.chip:disabled{opacity:.4}
-.more{height:30px;padding:0 1.8rem 0 .7rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font:inherit;font-size:.78rem;max-width:100%}
-.pick{position:sticky;bottom:0;margin:16px -16px -16px;padding:12px 16px;background:var(--app-bg);border-top:1px solid var(--line)}
-.picked{font-size:.78rem;color:var(--muted);margin:0 0 8px}
+/* Bewerberkarte */
+.who-card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow);animation:rise .45s var(--ease) both}
+.who-top{display:flex;gap:12px;align-items:center}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.95rem;flex-shrink:0;animation:pop .45s var(--ease)}
+.avatar.new{background:var(--brand-light);color:var(--brand)}
+.who-name{font-weight:700;font-size:1rem;line-height:1.3;overflow-wrap:anywhere}
+.who-sub{font-size:.8rem;color:var(--muted);overflow-wrap:anywhere}
+.who-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.tag-warn{background:#fff7ed;color:#c2410c}
+.who-acts{display:flex;gap:4px;margin-top:10px;flex-wrap:wrap}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.who-card .field{margin-bottom:10px}
+.who-card input{height:40px;font-size:.9rem}
+input.changed{background:#fffbeb}
+.confirm{display:flex;gap:10px;align-items:flex-start;font-size:.82rem;color:var(--ink);margin:4px 0 12px;cursor:pointer}
+.confirm input{width:18px;height:18px;margin:1px 0 0;flex-shrink:0;appearance:auto;-webkit-appearance:auto;accent-color:var(--brand)}
+
+/* Schritte */
+.steps{display:flex;flex-direction:column;gap:8px;position:relative}
+.step{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:11px 12px;opacity:0;transform:translateY(8px);animation:rise .45s var(--ease) forwards;transition:background .2s,border-color .2s,box-shadow .2s,opacity .25s}
+.step .dot{width:30px;height:30px;border-radius:50%;background:var(--status-bg);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:.8rem;font-weight:700;transition:all .25s}
+.step.no .dot{background:var(--bad-bg);color:var(--bad-text)}
+.step.sug{border-color:var(--brand);box-shadow:0 0 0 3px rgba(32,110,251,.08)}
+.step.sug .dot{background:var(--brand);color:#fff}
+.step.done .dot{background:var(--ok-bg);color:var(--ok-text);animation:pop .4s var(--ease)}
+.step-label{font-weight:600;font-size:.88rem;line-height:1.3}
+.step-hint{font-size:.74rem;color:var(--muted)}
+.step-hint.sug{color:var(--brand);font-weight:600}
+.go{height:32px;width:32px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--brand);display:inline-flex;align-items:center;justify-content:center;transition:all .2s}
+.go:hover:not(:disabled){background:var(--brand);color:#fff;border-color:transparent;transform:translateX(2px)}
+.step.sug .go{background:var(--brand);color:#fff;border-color:transparent}
+.step.no.sug{border-color:var(--bad-text);box-shadow:0 0 0 3px rgba(185,28,28,.07)}
+.step.no.sug .dot,.step.no.sug .go{background:var(--bad-text);color:#fff}
+.steps.locked .step{opacity:.45!important;pointer-events:none}
+.lock-note{font-size:.78rem;color:var(--muted);display:flex;gap:8px;align-items:center;margin:0 2px 8px}
+.switch{display:flex;align-items:center;gap:10px;margin:12px 2px 0;font-size:.8rem;color:var(--muted);cursor:pointer;user-select:none}
+.switch input{display:none}
+.switch .knob{width:32px;height:18px;border-radius:999px;background:var(--line);position:relative;transition:background .2s;flex-shrink:0}
+.switch .knob::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.2);transition:transform .2s var(--ease)}
+.switch input:checked + .knob{background:var(--brand)}
+.switch input:checked + .knob::after{transform:translateX(14px)}
+
+/* Seitenblaetter */
+.sheet{position:fixed;inset:0;z-index:50;background:rgba(15,23,42,.25);display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .25s}
+.sheet.open{opacity:1;pointer-events:auto}
+.sheet-body{width:100%;max-height:86%;overflow:auto;background:var(--app-bg);border-radius:18px 18px 0 0;padding:14px 16px 20px;transform:translateY(100%);transition:transform .35s var(--ease)}
+.sheet.open .sheet-body{transform:none}
+.sheet-head{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.sheet-head h3{margin:0;font-size:1rem;font-weight:700}
+.sheet-head .icon-btn{margin-left:auto}
+.pick-item{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:6px;font:inherit;color:var(--ink);opacity:0;transform:translateY(8px);animation:rise .4s var(--ease) forwards;transition:background .2s}
+.pick-item:hover{background:var(--brand-light)}
+.pick-item .avatar{width:32px;height:32px;font-size:.75rem;animation:none}
+.btn-line{width:100%;background:var(--bg);color:var(--brand);border:1px dashed transparent;border-radius:999px;padding:.6rem 1rem;font-size:.86rem;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:8px;margin-top:6px;box-shadow:0 0 0 1px var(--line) inset;transition:all .2s}
+.btn-line:hover{background:var(--brand-light)}
 
 /* Laden */
-.skel{height:74px;border-radius:12px;background:linear-gradient(90deg,var(--bg) 0%,var(--status-bg) 50%,var(--bg) 100%);background-size:200% 100%;animation:shimmer 1.3s linear infinite}
-.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 12px;color:var(--muted);font-size:.88rem;animation:rise .4s var(--ease) both}
+.skel{height:74px;border-radius:12px;background:linear-gradient(90deg,var(--bg) 0%,var(--status-bg) 50%,var(--bg) 100%);background-size:200% 100%;animation:shimmer 1.3s linear infinite;margin-bottom:8px}
+.empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:22px 12px;color:var(--muted);font-size:.88rem;animation:rise .4s var(--ease) both;text-align:center}
 .empty i{font-size:1.4rem;color:var(--disabled-text)}
 
 /* Fusszeile */
@@ -138,7 +178,6 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:var(--shadow-focus
 .who i{color:var(--brand)}
 .copy{color:var(--disabled-text);font-size:.7rem;text-align:center}
 
-/* Toasts wie im Tool */
 #toasts{position:fixed;left:12px;right:12px;bottom:12px;z-index:100;display:flex;flex-direction:column;gap:8px;pointer-events:none}
 .toast{display:flex;align-items:center;gap:10px;background:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.12);padding:12px 16px;border-radius:12px;font-size:.86rem;color:var(--ink);animation:toastIn .3s ease;transition:opacity .3s,transform .3s;pointer-events:auto}
 .toast.ok{background:var(--ok-bg);color:var(--ok-text)}
@@ -152,7 +191,7 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:var(--shadow-focus
 @keyframes shimmer{to{background-position:-200% 0}}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-  .item{opacity:1;transform:none}
+  .step,.pick-item{opacity:1;transform:none}
 }
 </style>
 </head>
@@ -160,12 +199,9 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:var(--shadow-focus
 <header class="head">
   <div class="logo-mark"><i class="fa-solid fa-user-tie"></i></div>
   <span class="wordmark">ROOTS <span>RECRUITING</span></span>
-  <button class="icon-btn" id="reload" type="button" title="Aktualisieren" aria-label="Aktualisieren" hidden><i class="fa-solid fa-rotate-right"></i></button>
+  <button class="icon-btn" id="settings-btn" type="button" title="Bookings-Links" aria-label="Bookings-Links" style="margin-left:auto"><i class="fa-regular fa-calendar-check"></i></button>
+  <button class="icon-btn" id="reload" type="button" title="Neu erkennen" aria-label="Neu erkennen" style="margin-left:0" hidden><i class="fa-solid fa-rotate-right"></i></button>
 </header>
-<nav class="tabs">
-  <button class="tab" id="tab-bew" type="button" data-view="bewerber"><i class="fa-solid fa-users"></i>Bewerber</button>
-  <button class="tab" id="tab-term" type="button" data-view="bookings"><i class="fa-regular fa-calendar-check"></i>Bookings</button>
-</nav>
 
 <main>
   <form id="login" class="card" hidden>
@@ -177,17 +213,13 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:var(--shadow-focus
   </form>
 
   <section id="app" hidden>
-    <div class="search"><input id="search" type="search" placeholder="Name, E-Mail oder Position" autocomplete="off"><i class="fa-solid fa-magnifying-glass"></i></div>
-    <div id="lists"></div>
+    <div class="sec"><i class="fa-solid fa-user"></i>Bewerber</div>
+    <div id="person"><div class="skel"></div></div>
+    <div class="sec"><i class="fa-regular fa-paper-plane"></i>Antwort<span class="count" id="step-count"></span></div>
+    <p class="lock-note" id="lock-note" hidden><i class="fa-solid fa-lock"></i>Erst Bewerber bestätigen</p>
+    <div class="steps locked" id="steps"></div>
+    <label class="switch"><input type="checkbox" id="track" checked><span class="knob"></span>Status im Recruiting-Tool mitführen</label>
   </section>
-
-  <form id="termine" class="card" hidden>
-    <h2><i class="fa-regular fa-calendar-check"></i>Bookings-Links</h2>
-    <label class="field"><span class="flabel">Erstgespräch</span><input id="bk-erst" type="url" placeholder="https://outlook.office.com/book/..." autocomplete="off"></label>
-    <label class="field"><span class="flabel">Zweitgespräch</span><input id="bk-zweit" type="url" placeholder="Wie Erstgespräch" autocomplete="off"></label>
-    <label class="field"><span class="flabel">Case Interview</span><input id="bk-case" type="url" placeholder="Wie Erstgespräch" autocomplete="off"></label>
-    <button class="btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i>Speichern</button>
-  </form>
 </main>
 
 <footer class="foot">
@@ -198,8 +230,24 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:var(--shadow-focus
   <div class="copy">© <span id="year">2026</span> ROOTS Brand Strategy Consultants GmbH · Alle Rechte vorbehalten</div>
 </footer>
 
+<div class="sheet" id="picker" aria-hidden="true"><div class="sheet-body">
+  <div class="sheet-head"><h3>Bewerber wählen</h3><button class="icon-btn" type="button" data-close aria-label="Schließen"><i class="fa-solid fa-xmark"></i></button></div>
+  <div class="search"><input id="search" type="search" placeholder="Name oder E-Mail" autocomplete="off"><i class="fa-solid fa-magnifying-glass"></i></div>
+  <div id="pick-list" style="margin-top:10px"></div>
+  <button class="btn-line" id="pick-new" type="button"><i class="fa-solid fa-user-plus"></i>Neuen Bewerber anlegen</button>
+</div></div>
+
+<div class="sheet" id="settings" aria-hidden="true"><div class="sheet-body">
+  <div class="sheet-head"><h3>Bookings-Links</h3><button class="icon-btn" type="button" data-close aria-label="Schließen"><i class="fa-solid fa-xmark"></i></button></div>
+  <form id="bk-form">
+    <label class="field"><span class="flabel">Erstgespräch</span><input id="bk-erst" type="url" placeholder="https://outlook.office.com/book/..." autocomplete="off"></label>
+    <label class="field"><span class="flabel">Zweitgespräch</span><input id="bk-zweit" type="url" placeholder="Wie Erstgespräch" autocomplete="off"></label>
+    <button class="btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i>Speichern</button>
+  </form>
+</div></div>
+
 <div id="toasts" aria-live="polite"></div>
-<script src="texts.js?v=4"></script>
-<script src="taskpane.js?v=3"></script>
+<script src="texts.js?v=5"></script>
+<script src="taskpane.js?v=5"></script>
 </body>
 </html>

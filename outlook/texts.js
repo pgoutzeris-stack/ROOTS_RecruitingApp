@@ -12,7 +12,7 @@
 
   const TEXTS = {
     ansprache: {
-      label: "Erstansprache",
+      label: "Präsenz und Start abfragen",
       subject: SUBJECT,
       body: [
         "Hallo {vorname},",
@@ -27,7 +27,7 @@
       ],
     },
     erst: {
-      label: "Erstgespräch",
+      label: "Einladung Erstgespräch",
       subject: SUBJECT,
       link: "erst",
       body: [
@@ -55,7 +55,7 @@
       ],
     },
     zweit: {
-      label: "Zweitgespräch",
+      label: "Einladung Zweitgespräch",
       subject: SUBJECT,
       link: "zweit",
       body: [
@@ -75,24 +75,6 @@
         "?link Falls keiner der angebotenen Termine passt, melde Dich gern kurz bei mir mit zwei Alternativen.",
         "?link ",
         "Wir freuen uns auf den nächsten Schritt mit Dir!",
-        "",
-        "Beste Grüße",
-      ],
-    },
-    case: {
-      label: "Case Interview",
-      subject: SUBJECT,
-      link: "case",
-      body: [
-        "Hallo {vorname},",
-        "",
-        "wir möchten Dich sehr gern zum Case Interview einladen, dem letzten Schritt unseres Auswahlprozesses. Dort besprichst Du mit uns persönlich, wie Du einen Fall strukturiert und analytisch angehst.",
-        "",
-        "{{link}}",
-        "",
-        "?link Falls kein Termin passt, nenne mir gern zwei Alternativen.",
-        "?link ",
-        "Sobald der Termin steht, schicke ich Dir den Case mit ausreichend Vorlauf zur Vorbereitung.",
         "",
         "Beste Grüße",
       ],
@@ -130,67 +112,6 @@
       ],
     },
 
-    /* Beschreibungen fuer die Teams-Einladung (Termin-Fenster) */
-    erst_termin: {
-      label: "Beschreibung Erstgespräch",
-      subject: "Erstgespräch[[ {name}]] x ROOTS",
-      body: [
-        "Hallo {vorname},",
-        "",
-        "in unserem Gespräch wollen wir gemeinsam prüfen, wie gut die Rolle und unser Arbeitsumfeld zu Deinen Erwartungen und Stärken passen.",
-        "",
-        "Wir führen das Interview strukturiert, stellen also allen Kandidatinnen und Kandidaten ähnliche Fragen, um fair vergleichen zu können. Das Gespräch dauert ca. 45 bis 60 Minuten:",
-        "- kurzes ROOTS-Intro",
-        "- Deine Selbstvorstellung",
-        "- Fragen zu Deinen bisherigen Erfahrungen",
-        "- einige situative Fragen",
-        "- Zeit für Deine Fragen an uns",
-        "",
-        "Uns ist wichtig, Dich besser kennenzulernen und Deine Herangehensweise zu verstehen.",
-        "",
-        "Ich freue mich auf den Austausch!",
-        "",
-        "Beste Grüße",
-      ],
-    },
-    zweit_termin: {
-      label: "Beschreibung Zweitgespräch",
-      subject: "Zweitgespräch[[ {name}]] x ROOTS",
-      body: [
-        "Hallo {vorname},",
-        "",
-        "im Zweitgespräch steigen wir gemeinsam in die fachlichen Details Deiner bisherigen Projekte ein und stellen Dir weitere Personen aus unserem Team vor.",
-        "",
-        "Auch dieses Gespräch führen wir strukturiert. Es dauert ca. 60 Minuten:",
-        "- kurze Vorstellung",
-        "- fachliche Vertiefung zu Deinen bisherigen Projekten und Methoden",
-        "- Fragen zur Zusammenarbeit und zu typischen Situationen im Beratungsalltag",
-        "- ausreichend Zeit für Deine Fragen an uns und das Team",
-        "",
-        "Wir freuen uns auf den nächsten Schritt mit Dir.",
-        "",
-        "Beste Grüße",
-      ],
-    },
-    case_termin: {
-      label: "Beschreibung Case Interview",
-      subject: "Case Interview[[ {name}]] x ROOTS",
-      body: [
-        "Hallo {vorname},",
-        "",
-        "wir freuen uns sehr auf das Case Interview mit Dir!",
-        "",
-        "Den Case findest Du anbei. Du hast bis zur Vorstellung[[ am {termin}]] Zeit, ihn zu bearbeiten, und musst ihn uns vorab nicht zuschicken.",
-        "",
-        "Plane den Umfang so, dass Du Deine Ergebnisse in 20 bis 30 Minuten strukturiert präsentieren kannst. Danach stellen wir Dir noch einige Rückfragen.",
-        "",
-        "Wir sind ausdrücklich offen für unterschiedliche Sichtweisen. Wichtig ist uns, dass Du Deine Argumente nachvollziehbar begründest und zeigst, wie Du aus Deiner Analyse strategischen Mehrwert ableitest.",
-        "",
-        "Viel Erfolg bei der Vorbereitung, wir freuen uns auf Deine Präsentation.",
-        "",
-        "Beste Grüße",
-      ],
-    },
   };
 
   const LINK_INTRO = "Über diesen Link kannst Du mir Deine Terminpräferenz mitteilen:";
@@ -262,5 +183,5 @@
   }
 
   const label = (k) => TEXTS[k]?.label || k;
-  window.RootsRecruitingTexts = { build, label, fmtDate, esc, validUrl, MAIL_KINDS: ["ansprache", "erst", "zweit", "case", "absage", "absage_kurz"], TERMIN_KINDS: ["erst_termin", "zweit_termin", "case_termin"] };
+  window.RootsRecruitingTexts = { build, label, fmtDate, esc, validUrl, MAIL_KINDS: ["absage_kurz", "ansprache", "erst", "absage", "zweit"] };
 })();
