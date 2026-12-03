@@ -120,6 +120,7 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:var(--shadow-focus
 .chip:hover:not(:disabled){background:var(--brand-light);color:var(--brand);border-color:transparent}
 .chip.on{background:var(--brand);color:#fff;border-color:transparent}
 .chip:disabled{opacity:.4}
+.more{height:30px;padding:0 1.8rem 0 .7rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font:inherit;font-size:.78rem;max-width:100%}
 .pick{position:sticky;bottom:0;margin:16px -16px -16px;padding:12px 16px;background:var(--app-bg);border-top:1px solid var(--line)}
 .picked{font-size:.78rem;color:var(--muted);margin:0 0 8px}
 
@@ -163,7 +164,7 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:var(--shadow-focus
 </header>
 <nav class="tabs">
   <button class="tab" id="tab-bew" type="button" data-view="bewerber"><i class="fa-solid fa-users"></i>Bewerber</button>
-  <button class="tab" id="tab-term" type="button" data-view="termine"><i class="fa-regular fa-calendar-plus"></i>Termine anbieten</button>
+  <button class="tab" id="tab-term" type="button" data-view="bookings"><i class="fa-regular fa-calendar-check"></i>Bookings</button>
 </nav>
 
 <main>
@@ -180,13 +181,13 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:var(--shadow-focus
     <div id="lists"></div>
   </section>
 
-  <section id="termine" hidden>
-    <div id="slots"></div>
-    <div class="pick" id="pick" hidden>
-      <p class="picked" id="picked"></p>
-      <button class="btn-primary" id="block" type="button" disabled><i class="fa-regular fa-calendar-check"></i><span id="block-label">Termine wählen</span></button>
-    </div>
-  </section>
+  <form id="termine" class="card" hidden>
+    <h2><i class="fa-regular fa-calendar-check"></i>Bookings-Links</h2>
+    <label class="field"><span class="flabel">Erstgespräch</span><input id="bk-erst" type="url" placeholder="https://outlook.office.com/book/..." autocomplete="off"></label>
+    <label class="field"><span class="flabel">Zweitgespräch</span><input id="bk-zweit" type="url" placeholder="Wie Erstgespräch" autocomplete="off"></label>
+    <label class="field"><span class="flabel">Case Interview</span><input id="bk-case" type="url" placeholder="Wie Erstgespräch" autocomplete="off"></label>
+    <button class="btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i>Speichern</button>
+  </form>
 </main>
 
 <footer class="foot">
@@ -198,9 +199,7 @@ input:focus{outline:none;border-color:var(--brand);box-shadow:var(--shadow-focus
 </footer>
 
 <div id="toasts" aria-live="polite"></div>
-<script src="https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.28.1/lib/msal-browser.min.js"></script>
-<script src="texts.js?v=2"></script>
-<script src="calendar.js?v=2"></script>
-<script src="taskpane.js?v=2"></script>
+<script src="texts.js?v=3"></script>
+<script src="taskpane.js?v=3"></script>
 </body>
 </html>

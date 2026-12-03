@@ -1,61 +1,185 @@
 /* ROOTS Recruiting: Mailtexte fuer das Outlook-Add-in.
- * Einzige Quelle fuer Betreff und Text. taskpane.js und commands.js lesen nur hier.
- * Platzhalter: {name} = "Vorname Nachname", {position}, {erstdatum}. Fehlt ein Wert,
- * faellt der ganze Satzteil in eckigen Klammern [[...]] weg. */
+ * Einzige Quelle fuer Betreff und Text (Leitfaden "Bewerberkommunikation").
+ * taskpane.js und commands.js lesen nur hier.
+ * Platzhalter: {vorname}, {name}, {position}, {erstdatum}, {absender}, {termin}.
+ * Fehlt ein Wert, faellt der Satzteil in [[...]] weg.
+ * Zeilen-Marker: "{{link}}" = Bookings-Link oder Rueckfallsatz, "?link " = nur mit Link. */
 (function () {
   "use strict";
 
+  const POSITION_DEFAULT = "Junior Marketing Consultant";
+  const SUBJECT = "Bewerbung {position}[[ - {name}]]";
+
   const TEXTS = {
-    absage: {
-      subject: "Ihre Bewerbung bei ROOTS[[ als {position}]]",
+    ansprache: {
+      label: "Erstansprache",
+      subject: SUBJECT,
       body: [
-        "Guten Tag {name},",
+        "Hallo {vorname},",
         "",
-        "vielen Dank für Ihr Interesse an ROOTS[[ und für das Gespräch am {erstdatum}]].",
+        "vielen Dank für Deine Bewerbung bei ROOTS, sie hat uns gut gefallen. Gern würden wir Dich zu einem ersten 45-minütigen Kennenlernen per Teams einladen.",
         "",
-        "Wir haben uns die Entscheidung nicht leicht gemacht und uns am Ende für andere Kandidatinnen und Kandidaten entschieden, deren Profil näher an den aktuellen Anforderungen der Stelle liegt.",
+        "Vorab eine wichtige Frage: Wo wohnst Du aktuell? Die Stelle sieht mindestens 60 % Präsenz vor, also drei Tage pro Woche in unserem Büro am Factory Campus in Düsseldorf-Lierenfeld. Passt das für Dich, und wann könntest Du frühestens bei uns anfangen?",
         "",
-        "Wir wünschen Ihnen für Ihren weiteren Weg alles Gute und viel Erfolg.",
+        "Wenn ja, schicken wir Dir einen Link, über den Du Dir einen Termin für das Erstgespräch aussuchen kannst.",
         "",
-        "Viele Grüße",
+        "Beste Grüße",
+      ],
+    },
+    erst: {
+      label: "Erstgespräch",
+      subject: SUBJECT,
+      link: "erst",
+      body: [
+        "Hallo {vorname},",
+        "",
+        "{intro}",
+        "",
+        "{{link}}",
+        "",
+        "?link Falls kein Termin passt, nenne mir gern zwei Alternativen.",
+        "?link ",
+        "Wir freuen uns darauf, Dich kennenzulernen!",
+        "",
+        "Beste Grüße",
       ],
     },
     zweit: {
-      subject: "Einladung zum Zweitgespräch bei ROOTS[[ als {position}]]",
+      label: "Zweitgespräch",
+      subject: SUBJECT,
+      link: "zweit",
       body: [
-        "Guten Tag {name},",
+        "Hallo {vorname},",
         "",
-        "vielen Dank für das Gespräch[[ am {erstdatum}]]. Wir haben uns gefreut, Sie kennenzulernen, und möchten Sie gern zu einem Zweitgespräch einladen.",
+        "wir haben uns sehr über das Erstgespräch[[ am {erstdatum}]] gefreut und möchten Dich gern zu einem Zweitgespräch einladen. Darin steigen wir tiefer in Deine fachliche Erfahrung ein, und Du lernst weitere Personen aus dem ROOTS-Team kennen.",
         "",
-        "Im Zweitgespräch lernen Sie weitere Kolleginnen und Kollegen kennen und bearbeiten gemeinsam mit uns eine kurze Fallstudie.",
+        "{{link}}",
         "",
-        "Bitte nennen Sie uns zwei bis drei Termine in den nächsten zwei Wochen, die Ihnen passen.",
+        "?link Falls kein Termin passt, nenne mir gern zwei Alternativen.",
+        "?link ",
+        "Wir freuen uns auf die Fortsetzung!",
         "",
-        "Viele Grüße",
+        "Beste Grüße",
       ],
     },
-    einladung: {
-      subject: "Einladung zum Kennenlernen bei ROOTS[[ als {position}]]",
+    case: {
+      label: "Case Interview",
+      subject: SUBJECT,
+      link: "case",
       body: [
-        "Guten Tag {name},",
+        "Hallo {vorname},",
         "",
-        "vielen Dank für Ihre Bewerbung. Ihr Profil hat uns angesprochen, und wir möchten Sie gern in einem ersten Gespräch kennenlernen.",
+        "wir möchten Dich sehr gern zum Case Interview einladen, dem letzten Schritt unseres Auswahlprozesses. Dort besprichst Du mit uns persönlich, wie Du einen Fall strukturiert und analytisch angehst.",
         "",
-        "{{termine}}",
+        "{{link}}",
         "",
-        "Viele Grüße",
+        "?link Falls kein Termin passt, nenne mir gern zwei Alternativen.",
+        "?link ",
+        "Sobald der Termin steht, schicke ich Dir den Case mit ausreichend Vorlauf zur Vorbereitung.",
+        "",
+        "Beste Grüße",
+      ],
+    },
+    absage: {
+      label: "Absage nach Gespräch",
+      subject: SUBJECT,
+      body: [
+        "Hallo {vorname},",
+        "",
+        "nochmals vielen Dank für Deine Bewerbung[[, das Gespräch am {erstdatum}]] und Dein Interesse an ROOTS.",
+        "",
+        "Nach sorgfältiger Abwägung setzen wir den Auswahlprozess mit anderen Kandidatinnen und Kandidaten fort, deren Profil derzeit noch besser zu unseren Anforderungen passt. Die Entscheidung ist uns nicht leichtgefallen.",
+        "",
+        "Wenn Du einverstanden bist, dass wir Dich in unserem Talent Pool für künftige Positionen berücksichtigen, gib uns gern kurz Bescheid. Andernfalls löschen wir Deine Daten nach Ablauf der gesetzlichen Aufbewahrungsfrist.",
+        "",
+        "Für Deinen weiteren Weg wünschen wir Dir alles Gute und viel Erfolg.",
+        "",
+        "Beste Grüße",
+      ],
+    },
+    absage_kurz: {
+      label: "Absage ohne Gespräch",
+      subject: SUBJECT,
+      body: [
+        "Hallo {vorname},",
+        "",
+        "vielen Dank für Dein Interesse an der Position als {position} bei ROOTS. Leider können wir Deine Bewerbung nicht weiter berücksichtigen.",
+        "",
+        "Deine Daten löschen wir nach Ablauf der gesetzlichen Aufbewahrungsfrist.",
+        "",
+        "Danke für Deine Zeit. Wir wünschen Dir alles Gute für Deinen weiteren beruflichen Weg.",
+        "",
+        "Beste Grüße",
+      ],
+    },
+
+    /* Beschreibungen fuer die Teams-Einladung (Termin-Fenster) */
+    erst_termin: {
+      label: "Beschreibung Erstgespräch",
+      subject: "Erstgespräch[[ {name}]] x ROOTS",
+      body: [
+        "Hallo {vorname},",
+        "",
+        "in unserem Gespräch wollen wir gemeinsam prüfen, wie gut die Rolle und unser Arbeitsumfeld zu Deinen Erwartungen und Stärken passen.",
+        "",
+        "Wir führen das Interview strukturiert, stellen also allen Kandidatinnen und Kandidaten ähnliche Fragen, um fair vergleichen zu können. Das Gespräch dauert ca. 45 bis 60 Minuten:",
+        "- kurzes ROOTS-Intro",
+        "- Deine Selbstvorstellung",
+        "- Fragen zu Deinen bisherigen Erfahrungen",
+        "- einige situative Fragen",
+        "- Zeit für Deine Fragen an uns",
+        "",
+        "Uns ist wichtig, Dich besser kennenzulernen und Deine Herangehensweise zu verstehen.",
+        "",
+        "Ich freue mich auf den Austausch!",
+        "",
+        "Beste Grüße",
+      ],
+    },
+    zweit_termin: {
+      label: "Beschreibung Zweitgespräch",
+      subject: "Zweitgespräch[[ {name}]] x ROOTS",
+      body: [
+        "Hallo {vorname},",
+        "",
+        "im Zweitgespräch steigen wir gemeinsam in die fachlichen Details Deiner bisherigen Projekte ein und stellen Dir weitere Personen aus unserem Team vor.",
+        "",
+        "Auch dieses Gespräch führen wir strukturiert. Es dauert ca. 60 Minuten:",
+        "- kurze Vorstellung",
+        "- fachliche Vertiefung zu Deinen bisherigen Projekten und Methoden",
+        "- Fragen zur Zusammenarbeit und zu typischen Situationen im Beratungsalltag",
+        "- ausreichend Zeit für Deine Fragen an uns und das Team",
+        "",
+        "Wir freuen uns auf den nächsten Schritt mit Dir.",
+        "",
+        "Beste Grüße",
+      ],
+    },
+    case_termin: {
+      label: "Beschreibung Case Interview",
+      subject: "Case Interview[[ {name}]] x ROOTS",
+      body: [
+        "Hallo {vorname},",
+        "",
+        "wir freuen uns sehr auf das Case Interview mit Dir!",
+        "",
+        "Den Case findest Du anbei. Du hast bis zur Vorstellung[[ am {termin}]] Zeit, ihn zu bearbeiten, und musst ihn uns vorab nicht zuschicken.",
+        "",
+        "Plane den Umfang so, dass Du Deine Ergebnisse in 20 bis 30 Minuten strukturiert präsentieren kannst. Danach stellen wir Dir noch einige Rückfragen.",
+        "",
+        "Wir sind ausdrücklich offen für unterschiedliche Sichtweisen. Wichtig ist uns, dass Du Deine Argumente nachvollziehbar begründest und zeigst, wie Du aus Deiner Analyse strategischen Mehrwert ableitest.",
+        "",
+        "Viel Erfolg bei der Vorbereitung, wir freuen uns auf Deine Präsentation.",
+        "",
+        "Beste Grüße",
       ],
     },
   };
 
-  const TERMINE_OFFEN = "Bitte nennen Sie uns zwei bis drei Termine in den nächsten zwei Wochen, die Ihnen passen.";
-  const TERMINE_INTRO = "Folgende Termine kann ich Ihnen anbieten:";
-  const TERMINE_FRAGE = "Bitte geben Sie mir kurz Bescheid, welcher Termin Ihnen passt.";
+  const LINK_INTRO = "Hier kannst Du Dir direkt einen passenden Termin aussuchen:";
+  const LINK_TEXT = "Termin auswählen";
+  const LINK_OFFEN = "Nenne mir gern zwei bis drei Termine in den nächsten zwei Wochen, die Dir passen.";
   const FONT = "font-family:Aptos,Arial,Helvetica,sans-serif;font-size:11pt";
-  const WD = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
-  const hm = (d) => d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
-  /** "Donnerstag, 04.12.2026, 09:00 bis 10:00 Uhr" */
-  const slotLabel = (s) => `${WD[s.start.getDay()]}, ${s.start.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit", year: "numeric" })}, ${hm(s.start)} bis ${hm(s.end)} Uhr`;
 
   const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -63,39 +187,61 @@
     const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(v || ""));
     return m ? `${m[3]}.${m[2]}.${m[1]}` : String(v || "").trim();
   }
+  /** "12.12. um 10:00 Uhr" */
+  function fmtTermin(d) {
+    if (!(d instanceof Date) || isNaN(d)) return "";
+    const p = (n) => String(n).padStart(2, "0");
+    return `${p(d.getDate())}.${p(d.getMonth() + 1)}. um ${p(d.getHours())}:${p(d.getMinutes())} Uhr`;
+  }
+  const validUrl = (u) => /^https:\/\/\S+$/i.test(String(u || "").trim());
 
-  /** Platzhalter fuellen. Optionale Teile [[...]] fallen weg, wenn ein Platzhalter darin leer ist. */
   function fill(tpl, vals) {
     const get = (k) => String(vals[k] ?? "").trim();
     return tpl
-      .replace(/\[\[(.*?)\]\]/g, (_, part) => (/\{(\w+)\}/g.test(part) && [...part.matchAll(/\{(\w+)\}/g)].every((m) => get(m[1])) ? part : ""))
+      .replace(/\[\[(.*?)\]\]/g, (_, part) => ([...part.matchAll(/\{(\w+)\}/g)].every((m) => get(m[1])) ? part : ""))
       .replace(/\{(\w+)\}/g, (_, k) => get(k))
-      .replace(/Guten Tag ,/, "Guten Tag,");
+      .replace(/^Hallo ,/, "Hallo,");
   }
 
-  /** Mail fuer eine Art ("absage" | "zweit" | "einladung") und optionale Bewerberdaten. */
+  /** Mail fuer eine Art und optionale Daten {vorname, name, position, erstdatum, absender, link, termin}. */
   function build(kind, vals = {}) {
     const t = TEXTS[kind];
-    const v = { ...vals, erstdatum: fmtDate(vals.erstdatum) };
-    const P = (l) => `<p style="margin:0;${FONT}">${l ? esc(l) : "&nbsp;"}</p>`;
-    const slots = Array.isArray(vals.slots) ? vals.slots : [];
-    const textLines = [], htmlParts = [];
-    for (const raw of t.body) {
-      if (raw !== "{{termine}}") {
-        const l = fill(raw, v);
-        textLines.push(l); htmlParts.push(P(l));
+    if (!t) throw new Error("Unbekannte Vorlage: " + kind);
+    const link = validUrl(vals.link) ? String(vals.link).trim() : "";
+    const absender = String(vals.absender || "").trim();
+    const v = {
+      ...vals,
+      position: String(vals.position || "").trim() || POSITION_DEFAULT,
+      erstdatum: fmtDate(vals.erstdatum),
+      termin: fmtTermin(vals.termin),
+      intro: absender ? `ich bin ${absender}, Hiring Manager, und führe das Erstgespräch mit Dir.` : "ich führe das Erstgespräch mit Dir.",
+    };
+    const P = (h) => `<p style="margin:0;${FONT}">${h || "&nbsp;"}</p>`;
+    const text = [], html = [];
+    let list = [];
+    const flush = () => { if (list.length) { html.push(`<ul style="margin:0 0 0 18px;padding:0;${FONT}">${list.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`); list = []; } };
+    for (let raw of t.body) {
+      if (raw.startsWith("?link ")) { if (!link) continue; raw = raw.slice(6); }
+      if (raw === "{{link}}") {
+        flush();
+        if (link) {
+          text.push(LINK_INTRO, link);
+          html.push(P(esc(LINK_INTRO)), P(`<a href="${esc(link)}">${LINK_TEXT}</a>`));
+        } else {
+          text.push(LINK_OFFEN); html.push(P(esc(LINK_OFFEN)));
+        }
         continue;
       }
-      if (!slots.length) {
-        textLines.push(TERMINE_OFFEN); htmlParts.push(P(TERMINE_OFFEN));
-        continue;
-      }
-      const items = slots.map(slotLabel);
-      textLines.push(TERMINE_INTRO, ...items.map((x) => "• " + x), "", TERMINE_FRAGE);
-      htmlParts.push(P(TERMINE_INTRO), `<ul style="margin:4px 0 4px 18px;padding:0;${FONT}">${items.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`, P(""), P(TERMINE_FRAGE));
+      const l = fill(raw, v);
+      text.push(l);
+      if (l.startsWith("- ")) { list.push(l.slice(2)); continue; }
+      flush();
+      html.push(P(esc(l)));
     }
-    return { subject: fill(t.subject, v), text: textLines.join("\n"), html: htmlParts.join("") + "<p>&nbsp;</p>" };
+    flush();
+    return { subject: fill(t.subject, v), text: text.join("\n"), html: html.join("") + "<p>&nbsp;</p>", needsLink: !!t.link, linkKind: t.link || null, hasLink: !!link };
   }
 
-  window.RootsRecruitingTexts = { build, fmtDate, esc, slotLabel, hm, WD };
+  const label = (k) => TEXTS[k]?.label || k;
+  window.RootsRecruitingTexts = { build, label, fmtDate, esc, validUrl, MAIL_KINDS: ["ansprache", "erst", "zweit", "case", "absage", "absage_kurz"], TERMIN_KINDS: ["erst_termin", "zweit_termin", "case_termin"] };
 })();

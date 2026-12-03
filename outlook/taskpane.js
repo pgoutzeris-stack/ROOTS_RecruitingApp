@@ -1,7 +1,7 @@
 /* ROOTS Recruiting: Outlook-Add-in im Verfassen-Fenster.
  * Liest Bewerber live aus recruiting.applicants (RLS: can_access_tool('recruiting')),
- * schlaegt je Bewerber Absage oder Einladung zum Zweitgespraech vor und fuellt
- * An, Betreff und Text. Der Text kommt vor die Outlook-Signatur. Schreibt nichts in die DB. */
+ * schlaegt je Bewerber die naechste Vorlage vor und fuellt An, Betreff und Text.
+ * Bookings-Links je Nutzer in Office roamingSettings. Der Text kommt vor die Outlook-Signatur. Schreibt nichts in die DB. */
 (function () {
   "use strict";
 
@@ -12,7 +12,8 @@
   const COLS = "id,session_id,full_name,first_name,last_name,email,position_applied,role_title,pipeline_status,recommendation_last,updated_at";
   const HIDDEN = new Set(["hired", "withdrawn"]);
   const STATUS = { new: "Neu", screening: "Screening", erst: "Erstgespräch", zweit: "Zweitgespräch", dritt: "Drittgespräch", offer: "Angebot", hired: "Eingestellt", rejected: "Abgelehnt", withdrawn: "Zurückgezogen" };
-  const KIND_LABEL = { absage: "Absage", zweit: "Zweitgespräch" };
+  const ICON = { ansprache: "fa-paper-plane", erst: "fa-calendar-plus", zweit: "fa-calendar-plus", case: "fa-briefcase", absage: "fa-xmark", absage_kurz: "fa-xmark" };
+  const NO = new Set(["absage", "absage_kurz"]);
 
   const $ = (id) => document.getElementById(id);
   let storage;
@@ -22,7 +23,7 @@
   });
   const rec = () => sb.schema("recruiting");
 
-  const st = { view: /view=termine/.test(location.search) ? "termine" : "bewerber", slots: [], picked: [], slotsLoaded: false, rows: [], erstDatum: {}, inserted: new Set(), busyKey: null, animate: true, loaded: false };
+  const st = { view: /view=(termine|bookings)/.test(location.search) ? "bookings" : "bewerber", rows: [], erstDatum: {}, inserted: new Set(), busyKey: null, animate: true, loaded: false };
   $("year").textContent = String(new Date().getFullYear());
 
   function toast(text, tone = "") {
@@ -43,13 +44,25 @@
   const nameOf = (a) => [a.first_name, a.last_name].filter((s) => String(s || "").trim()).join(" ") || a.full_name || "";
   const positionOf = (a) => a.position_applied || a.role_title || "";
 
-  /** Vorschlag aus Empfehlung und Pipeline-Status. */
+  const vornameOf = (a) => String(a.first_name || "").trim() || String(a.full_name || "").trim().split(/\s+/)[0] || "";
+  const hadInterview = (a) => !!(a.session_id && st.erstDatum[a.session_id]) || ["erst", "zweit", "dritt", "offer"].includes(a.pipeline_status);
+
+  /** Naechste Vorlage aus Empfehlung und Pipeline-Status. */
   function suggest(a) {
-    const r = a.recommendation_last || "";
-    if (a.pipeline_status === "rejected" || r === "Nicht passend" || r === "Nicht einstellen") return "absage";
-    if (r === "Zum Zweitgespräch einladen" || a.pipeline_status === "zweit") return "zweit";
+    const r = a.recommendation_last || "", p = a.pipeline_status;
+    if (p === "rejected" || r === "Nicht passend" || r === "Nicht einstellen") return hadInterview(a) ? "absage" : "absage_kurz";
+    if (r === "Zum Drittgespräch einladen" || p === "dritt") return "case";
+    if (r === "Zum Zweitgespräch einladen" || p === "zweit") return "zweit";
+    if (p === "erst") return "erst";
+    if (p === "new" || p === "screening" || !p) return "ansprache";
     return null;
   }
+
+  const bookingsLink = (kind) => {
+    if (!["erst", "zweit", "case"].includes(kind)) return "";
+    const rs = Office.context?.roamingSettings;
+    return rs ? (rs.get("bookings_" + kind) || rs.get("bookings_erst") || "").trim() : "";
+  };
 
   /* ----------------------------------------------------------- Ansichten --- */
   function showLogin(err = "") {
@@ -103,19 +116,19 @@
 
   function card(a, i) {
     const sug = suggest(a);
-    const btn = (kind) => {
-      const key = a.id + ":" + kind, done = st.inserted.has(key), busy = st.busyKey === key;
-      const icon = done ? "fa-check" : busy ? "fa-circle-notch fa-spin" : kind === "absage" ? "fa-xmark" : "fa-calendar-plus";
-      return `<button type="button" class="act${kind === "absage" ? " no" : ""}${sug === kind ? " sug" : ""}${done ? " done" : ""}" data-id="${esc(a.id)}" data-kind="${kind}"${st.busyKey ? " disabled" : ""}><i class="fa-solid ${icon}"></i>${KIND_LABEL[kind]}</button>`;
-    };
+    const busy = st.busyKey && st.busyKey.startsWith(a.id + ":");
+    const done = sug && st.inserted.has(a.id + ":" + sug);
+    const main = sug ? `<button type="button" class="act sug${NO.has(sug) ? " no" : ""}${done ? " done" : ""}" data-id="${esc(a.id)}" data-kind="${sug}"${st.busyKey ? " disabled" : ""}><i class="fa-solid ${done ? "fa-check" : busy ? "fa-circle-notch fa-spin" : ICON[sug]}"></i>${esc(T.label(sug))}</button>` : "";
+    const others = T.MAIL_KINDS.filter((k) => k !== sug);
+    const more = `<select class="more" data-id="${esc(a.id)}" aria-label="Andere Vorlage"${st.busyKey ? " disabled" : ""}><option value="">${sug ? "Andere Vorlage" : "Vorlage wählen"}</option>${others.map((k) => `<option value="${k}">${esc(T.label(k))}${st.inserted.has(a.id + ":" + k) ? " ✓" : ""}</option>`).join("")}</select>`;
     const erst = a.session_id && st.erstDatum[a.session_id];
     return `<div class="item"${delay(i)}>
-      <span class="ic${sug === "absage" ? " no" : ""}"><i class="fa-solid ${sug === "absage" ? "fa-user-xmark" : sug === "zweit" ? "fa-user-check" : "fa-user"}"></i></span>
+      <span class="ic${NO.has(sug) ? " no" : ""}"><i class="fa-solid ${NO.has(sug) ? "fa-user-xmark" : sug ? "fa-user-check" : "fa-user"}"></i></span>
       <span>
         <span class="row"><span class="subject">${esc(nameOf(a) || "Ohne Namen")}</span><span class="tag tag-std">${esc(STATUS[a.pipeline_status] || a.pipeline_status || "Neu")}</span></span>
         ${positionOf(a) ? `<span class="cust">${esc(positionOf(a))}</span>` : ""}
         <span class="meta">${a.email ? `<span><i class="fa-regular fa-envelope"></i>${esc(a.email)}</span>` : '<span class="tag tag-bad">Keine E-Mail</span>'}${erst ? `<span><i class="fa-regular fa-calendar"></i>Erstgespräch ${esc(T.fmtDate(erst))}</span>` : ""}</span>
-        <span class="acts">${btn("zweit")}${btn("absage")}</span>
+        <span class="acts">${main}${more}</span>
       </span>
     </div>`;
   }
@@ -125,13 +138,16 @@
     const q = $("search").value.trim().toLowerCase();
     const rows = st.rows.filter((a) => !q || [nameOf(a), a.email, positionOf(a)].some((v) => String(v || "").toLowerCase().includes(q)));
     const groups = [
-      ["zweit", "Empfohlen: Zweitgespräch", "fa-user-check"],
-      ["absage", "Empfohlen: Absage", "fa-user-xmark"],
-      [null, "Weitere Bewerber", "fa-users"],
+      [["ansprache"], "Erstansprache", "fa-paper-plane"],
+      [["erst"], "Erstgespräch", "fa-calendar-plus"],
+      [["zweit"], "Zweitgespräch", "fa-user-check"],
+      [["case"], "Case Interview", "fa-briefcase"],
+      [["absage", "absage_kurz"], "Absage", "fa-user-xmark"],
+      [[null], "Weitere Bewerber", "fa-users"],
     ];
     let i = 0;
     const html = groups.map(([kind, title, icon]) => {
-      const list = rows.filter((a) => suggest(a) === kind);
+      const list = rows.filter((a) => kind.includes(suggest(a)));
       if (!list.length) return "";
       return `<div class="sec"><i class="fa-solid ${icon}"></i>${esc(title)}<span class="count">${list.length}</span></div><div class="list">${list.map((a) => card(a, i++)).join("")}</div>`;
     }).join("");
@@ -150,12 +166,18 @@
     st.busyKey = key;
     render();
     try {
-      const mail = T.build(kind, { name: nameOf(a), position: positionOf(a), erstdatum: a.session_id ? st.erstDatum[a.session_id] : "" });
+      const mail = T.build(kind, {
+        name: nameOf(a), vorname: vornameOf(a), position: positionOf(a),
+        erstdatum: a.session_id ? st.erstDatum[a.session_id] : "",
+        absender: Office.context.mailbox.userProfile?.displayName || "",
+        link: bookingsLink(kind),
+      });
       if (a.email) await call(item.to.setAsync.bind(item.to), [{ displayName: nameOf(a) || a.email, emailAddress: a.email }]);
       await call(item.subject.setAsync.bind(item.subject), mail.subject);
       await call(item.body.prependAsync.bind(item.body), mail.html, { coercionType: Office.CoercionType.Html });
       st.inserted.add(key);
-      toast(a.email ? `${KIND_LABEL[kind]} für ${nameOf(a)} eingefügt` : `${KIND_LABEL[kind]} eingefügt · Empfänger fehlt`, a.email ? "ok" : "err");
+      const miss = [!a.email && "Empfänger fehlt", mail.needsLink && !mail.hasLink && "Bookings-Link fehlt"].filter(Boolean);
+      toast(`${T.label(kind)}${a.email ? " für " + nameOf(a) : ""} eingefügt${miss.length ? " · " + miss.join(" · ") : ""}`, miss.length ? "err" : "ok");
     } catch (e) {
       toast(e.message || String(e), "err");
     } finally {
@@ -165,115 +187,37 @@
   }
 
 
-  /* ------------------------------------------------------- Termine anbieten --- */
-  const C = window.RootsRecruitingCalendar;
-  const MAX_PICK = 3;
-  const dayKey = (d) => d.toDateString();
-  const slotKey = (s) => String(s.start.getTime());
+  /* --------------------------------------------------------------- Bookings --- */
+  const BK = ["erst", "zweit", "case"];
 
   function setView(v) {
     st.view = v;
     $("tab-bew").classList.toggle("on", v === "bewerber");
-    $("tab-term").classList.toggle("on", v === "termine");
-    $("termine").hidden = v !== "termine";
-    if (v === "termine") {
-      $("login").hidden = true; $("app").hidden = true; $("foot-actions").hidden = true; $("reload").hidden = false;
-      if (!st.slotsLoaded) loadSlots();
+    $("tab-term").classList.toggle("on", v === "bookings");
+    $("termine").hidden = v !== "bookings";
+    if (v === "bookings") {
+      $("login").hidden = true; $("app").hidden = true; $("foot-actions").hidden = true; $("reload").hidden = true;
+      const rs = Office.context?.roamingSettings;
+      for (const k of BK) $("bk-" + k).value = rs?.get("bookings_" + k) || "";
+      $("bk-erst").focus();
     } else {
       load().catch((e) => toast(e.message, "err"));
     }
   }
 
-  async function loadSlots() {
-    $("slots").innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
-    $("pick").hidden = true;
-    $("reload").classList.add("spin");
-    try {
-      st.slots = await C.freeSlots();
-      st.slotsLoaded = true;
-      const keep = new Set(st.slots.flatMap((d) => d.slots.map(slotKey)));
-      st.picked = st.picked.filter((s) => keep.has(slotKey(s)));
-      renderSlots();
-    } catch (e) {
-      $("slots").innerHTML = `<div class="empty"><i class="fa-solid fa-triangle-exclamation"></i>${esc(e.message || String(e))}</div>`;
-    } finally {
-      $("reload").classList.remove("spin");
+  $("termine").addEventListener("submit", (ev) => {
+    ev.preventDefault();
+    const rs = Office.context?.roamingSettings;
+    if (!rs) return toast("Nur in Outlook verfügbar", "err");
+    for (const k of BK) {
+      const v = $("bk-" + k).value.trim();
+      if (v && !T.validUrl(v)) { $("bk-" + k).focus(); return toast("Link muss mit https:// beginnen", "err"); }
     }
-  }
-
-  function renderSlots() {
-    const full = st.picked.length >= MAX_PICK;
-    const on = new Set(st.picked.map(slotKey));
-    $("slots").innerHTML = st.slots.length
-      ? st.slots.map((d) => `<div class="day">
-          <div class="sec"><i class="fa-regular fa-calendar"></i>${esc(T.WD[d.day.getDay()])}, ${esc(d.day.toLocaleDateString("de-DE", { day: "2-digit", month: "2-digit" }))}<span class="count">${d.slots.length}</span></div>
-          <div class="chips">${d.slots.map((s) => {
-            const k = slotKey(s), sel = on.has(k);
-            return `<button type="button" class="chip${sel ? " on" : ""}" data-slot="${k}"${!sel && full ? " disabled" : ""}>${esc(T.hm(s.start))}</button>`;
-          }).join("")}</div>
-        </div>`).join("")
-      : `<div class="empty"><i class="fa-regular fa-calendar-xmark"></i>Keine freie Stunde in den nächsten ${C.CFG.days} Arbeitstagen</div>`;
-    $("pick").hidden = !st.slots.length;
-    const n = st.picked.length;
-    $("picked").innerHTML = n ? st.picked.slice().sort((a, b) => a.start - b.start).map((s) => esc(T.slotLabel(s))).join("<br>") : `Bis zu ${MAX_PICK} Termine`;
-    $("block").disabled = !n || st.busyKey === "block";
-    $("block-label").textContent = n ? `${n} ${n === 1 ? "Termin" : "Termine"} blocken und einfügen` : "Termine wählen";
-  }
-
-  function toggleSlot(k) {
-    const i = st.picked.findIndex((s) => slotKey(s) === k);
-    if (i >= 0) st.picked.splice(i, 1);
-    else if (st.picked.length < MAX_PICK) {
-      const s = st.slots.flatMap((d) => d.slots).find((x) => slotKey(x) === k);
-      if (s) st.picked.push(s);
-    }
-    renderSlots();
-  }
-
-  /** Erster Empfaenger als Name, wenn er nach einem Namen aussieht. */
-  async function recipientName(item) {
-    try {
-      const to = await call(item.to.getAsync.bind(item.to));
-      const n = String(to?.[0]?.displayName || "").trim();
-      return n && !n.includes("@") ? n : "";
-    } catch (_) { return ""; }
-  }
-
-  async function blockAndInsert() {
-    const item = Office.context?.mailbox?.item;
-    if (!item || !item.body?.prependAsync) return toast("Nur im Fenster einer neuen Nachricht verfügbar", "err");
-    const slots = st.picked.slice().sort((a, b) => a.start - b.start);
-    if (!slots.length || st.busyKey) return;
-    st.busyKey = "block";
-    $("block").disabled = true;
-    $("block-label").textContent = "Blocker werden angelegt";
-    const name = await recipientName(item);
-    const label = "Blocker Erstgespräch" + (name ? " " + name : "");
-    let made = 0;
-    try {
-      for (const s of slots) { await C.createBlocker(s, label); made++; }
-      const mail = T.build("einladung", { name, slots });
-      const subj = await call(item.subject.getAsync.bind(item.subject));
-      if (!String(subj || "").trim()) await call(item.subject.setAsync.bind(item.subject), mail.subject);
-      await call(item.body.prependAsync.bind(item.body), mail.html, { coercionType: Office.CoercionType.Html });
-      toast(`${made} Blocker angelegt, Termine eingefügt`, "ok");
-      st.picked = [];
-      st.busyKey = null;
-      loadSlots();
-    } catch (e) {
-      toast((made ? `${made} von ${slots.length} Blockern angelegt. ` : "") + (e.message || String(e)), "err");
-      st.busyKey = null;
-      if (made) loadSlots(); else renderSlots();
-    }
-  }
-
-  $("slots").addEventListener("click", (ev) => {
-    const b = ev.target.closest("[data-slot]");
-    if (b && !b.disabled) toggleSlot(b.dataset.slot);
+    for (const k of BK) { const v = $("bk-" + k).value.trim(); if (v) rs.set("bookings_" + k, v); else rs.remove("bookings_" + k); }
+    rs.saveAsync((r) => toast(r.status === Office.AsyncResultStatus.Succeeded ? "Bookings-Links gespeichert" : "Speichern fehlgeschlagen", r.status === Office.AsyncResultStatus.Succeeded ? "ok" : "err"));
   });
-  $("block").addEventListener("click", blockAndInsert);
   $("tab-bew").addEventListener("click", () => setView("bewerber"));
-  $("tab-term").addEventListener("click", () => setView("termine"));
+  $("tab-term").addEventListener("click", () => setView("bookings"));
 
   /* ------------------------------------------------------------ Ereignisse --- */
   $("login").addEventListener("submit", async (ev) => {
@@ -292,8 +236,12 @@
     const b = ev.target.closest("[data-kind]");
     if (b && !b.disabled) insert(b.dataset.id, b.dataset.kind);
   });
+  $("lists").addEventListener("change", (ev) => {
+    const sel = ev.target.closest("select.more");
+    if (sel && sel.value) insert(sel.dataset.id, sel.value);
+  });
   $("search").addEventListener("input", render);
-  $("reload").addEventListener("click", () => (st.view === "termine" ? loadSlots() : load()));
+  $("reload").addEventListener("click", () => load());
   $("logout").addEventListener("click", async () => { await sb.auth.signOut(); st.loaded = false; showLogin(); });
 
   Office.onReady(() => setView(st.view));

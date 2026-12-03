@@ -5,18 +5,17 @@
            xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
            xsi:type="MailApp">
   <Id>04976880-47b1-4e5c-9abe-8259d19b85ad</Id>
-  <Version>1.1.0.0</Version>
+  <Version>1.2.0.0</Version>
   <ProviderName>ROOTS Brand Strategy Consultants GmbH</ProviderName>
   <DefaultLocale>de-DE</DefaultLocale>
   <DisplayName DefaultValue="ROOTS Recruiting"/>
-  <Description DefaultValue="Formuliert Absagen und Einladungen für Bewerber aus dem ROOTS-Recruiting-Tool in der neuen Nachricht."/>
+  <Description DefaultValue="Vorlagen der ROOTS-Bewerberkommunikation mit Bewerberdaten aus dem Recruiting-Tool und Bookings-Link."/>
   <IconUrl DefaultValue="https://pgoutzeris-stack.github.io/ROOTS_RecruitingApp/outlook/icon-64.png"/>
   <HighResolutionIconUrl DefaultValue="https://pgoutzeris-stack.github.io/ROOTS_RecruitingApp/outlook/icon-128.png"/>
   <SupportUrl DefaultValue="https://www.roots-consultants.com/"/>
   <AppDomains>
     <AppDomain>https://pgoutzeris-stack.github.io</AppDomain>
     <AppDomain>https://csmguwcvzreefluhahyu.supabase.co</AppDomain>
-    <AppDomain>https://login.microsoftonline.com</AppDomain>
   </AppDomains>
   <Hosts>
     <Host Name="Mailbox"/>
@@ -36,6 +35,7 @@
   <Permissions>ReadWriteItem</Permissions>
   <Rule xsi:type="RuleCollection" Mode="Or">
     <Rule xsi:type="ItemIs" ItemType="Message" FormType="Edit"/>
+    <Rule xsi:type="ItemIs" ItemType="Appointment" FormType="Edit"/>
   </Rule>
   <DisableEntityHighlighting>false</DisableEntityHighlighting>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/mailappversionoverrides" xsi:type="VersionOverridesV1_0">
@@ -93,9 +93,114 @@
                     <bt:Image size="32" resid="icon32"/>
                     <bt:Image size="80" resid="icon80"/>
                   </Icon>
-                  <Action xsi:type="ShowTaskpane">
-                    <SourceLocation resid="termineUrl"/>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>insertStandardEinladung</FunctionName>
                   </Action>
+                </Control>
+                <Control xsi:type="Menu" id="rootsRecMore">
+                  <Label resid="moreLabel"/>
+                  <Supertip>
+                    <Title resid="moreLabel"/>
+                    <Description resid="moreTip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="icon16"/>
+                    <bt:Image size="32" resid="icon32"/>
+                    <bt:Image size="80" resid="icon80"/>
+                  </Icon>
+                  <Items>
+                    <Item id="rootsRecAnsprache">
+                      <Label resid="lblAnsprache"/>
+                      <Supertip><Title resid="lblAnsprache"/><Description resid="moreTip"/></Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="icon16"/>
+                        <bt:Image size="32" resid="icon32"/>
+                        <bt:Image size="80" resid="icon80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction"><FunctionName>insertAnsprache</FunctionName></Action>
+                    </Item>
+                    <Item id="rootsRecZweit">
+                      <Label resid="lblZweit"/>
+                      <Supertip><Title resid="lblZweit"/><Description resid="moreTip"/></Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="icon16"/>
+                        <bt:Image size="32" resid="icon32"/>
+                        <bt:Image size="80" resid="icon80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction"><FunctionName>insertZweit</FunctionName></Action>
+                    </Item>
+                    <Item id="rootsRecCase">
+                      <Label resid="lblCase"/>
+                      <Supertip><Title resid="lblCase"/><Description resid="moreTip"/></Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="icon16"/>
+                        <bt:Image size="32" resid="icon32"/>
+                        <bt:Image size="80" resid="icon80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction"><FunctionName>insertCase</FunctionName></Action>
+                    </Item>
+                    <Item id="rootsRecAbsageKurz">
+                      <Label resid="lblAbsageKurz"/>
+                      <Supertip><Title resid="lblAbsageKurz"/><Description resid="moreTip"/></Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="icon16"/>
+                        <bt:Image size="32" resid="icon32"/>
+                        <bt:Image size="80" resid="icon80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction"><FunctionName>insertAbsageKurz</FunctionName></Action>
+                    </Item>
+                  </Items>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+          <ExtensionPoint xsi:type="AppointmentOrganizerCommandSurface">
+            <OfficeTab id="TabDefault">
+              <Group id="rootsRecApptGroup">
+                <Label resid="groupLabel"/>
+                <Control xsi:type="Menu" id="rootsRecTermin">
+                  <Label resid="terminLabel"/>
+                  <Supertip>
+                    <Title resid="terminLabel"/>
+                    <Description resid="terminTip"/>
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="icon16"/>
+                    <bt:Image size="32" resid="icon32"/>
+                    <bt:Image size="80" resid="icon80"/>
+                  </Icon>
+                  <Items>
+                    <Item id="rootsRecTErst">
+                      <Label resid="lblTErst"/>
+                      <Supertip><Title resid="lblTErst"/><Description resid="terminTip"/></Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="icon16"/>
+                        <bt:Image size="32" resid="icon32"/>
+                        <bt:Image size="80" resid="icon80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction"><FunctionName>insertTerminErst</FunctionName></Action>
+                    </Item>
+                    <Item id="rootsRecTZweit">
+                      <Label resid="lblTZweit"/>
+                      <Supertip><Title resid="lblTZweit"/><Description resid="terminTip"/></Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="icon16"/>
+                        <bt:Image size="32" resid="icon32"/>
+                        <bt:Image size="80" resid="icon80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction"><FunctionName>insertTerminZweit</FunctionName></Action>
+                    </Item>
+                    <Item id="rootsRecTCase">
+                      <Label resid="lblTCase"/>
+                      <Supertip><Title resid="lblTCase"/><Description resid="terminTip"/></Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="icon16"/>
+                        <bt:Image size="32" resid="icon32"/>
+                        <bt:Image size="80" resid="icon80"/>
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction"><FunctionName>insertTerminCase</FunctionName></Action>
+                    </Item>
+                  </Items>
                 </Control>
               </Group>
             </OfficeTab>
@@ -111,7 +216,6 @@
       </bt:Images>
       <bt:Urls>
         <bt:Url id="taskpaneUrl" DefaultValue="https://pgoutzeris-stack.github.io/ROOTS_RecruitingApp/outlook/taskpane.html"/>
-        <bt:Url id="termineUrl" DefaultValue="https://pgoutzeris-stack.github.io/ROOTS_RecruitingApp/outlook/taskpane.html?view=termine"/>
         <bt:Url id="commandsUrl" DefaultValue="https://pgoutzeris-stack.github.io/ROOTS_RecruitingApp/outlook/commands.html"/>
       </bt:Urls>
       <bt:ShortStrings>
@@ -119,11 +223,22 @@
         <bt:String id="paneLabel" DefaultValue="Bewerber"/>
         <bt:String id="absageLabel" DefaultValue="Standard-Absage"/>
         <bt:String id="einladungLabel" DefaultValue="Standard-Einladung"/>
+        <bt:String id="moreLabel" DefaultValue="Weitere Vorlagen"/>
+        <bt:String id="lblAnsprache" DefaultValue="Erstansprache"/>
+        <bt:String id="lblZweit" DefaultValue="Zweitgespräch"/>
+        <bt:String id="lblCase" DefaultValue="Case Interview"/>
+        <bt:String id="lblAbsageKurz" DefaultValue="Absage ohne Gespräch"/>
+        <bt:String id="terminLabel" DefaultValue="Beschreibung"/>
+        <bt:String id="lblTErst" DefaultValue="Erstgespräch"/>
+        <bt:String id="lblTZweit" DefaultValue="Zweitgespräch"/>
+        <bt:String id="lblTCase" DefaultValue="Case Interview"/>
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="paneTip" DefaultValue="Absage oder Einladung zum Zweitgespräch für einen Bewerber aus dem Recruiting-Tool"/>
-        <bt:String id="absageTip" DefaultValue="Standardtext Absage einfügen"/>
-        <bt:String id="einladungTip" DefaultValue="Freie Stunden wählen, als Blocker eintragen und in die Einladung zum Erstgespräch einfügen"/>
+        <bt:String id="paneTip" DefaultValue="Vorlage für einen Bewerber aus dem Recruiting-Tool, Bookings-Links"/>
+        <bt:String id="absageTip" DefaultValue="Absage nach einem Gespräch einfügen"/>
+        <bt:String id="einladungTip" DefaultValue="Einladung zum Erstgespräch mit Bookings-Link einfügen"/>
+        <bt:String id="moreTip" DefaultValue="Erstansprache, Zweitgespräch, Case Interview, Absage ohne Gespräch"/>
+        <bt:String id="terminTip" DefaultValue="Beschreibung der Teams-Einladung einfügen"/>
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>
