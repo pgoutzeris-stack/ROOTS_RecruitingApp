@@ -474,7 +474,7 @@
         if (!st.form && !st.busy) { renderPerson(); renderSteps(); }
         if ($("picker").classList.contains("open")) renderPick();
       })
-      .subscribe((status) => { $("live").hidden = status !== "SUBSCRIBED"; });
+      .subscribe();
   }
 
   Office.onReady(() => {

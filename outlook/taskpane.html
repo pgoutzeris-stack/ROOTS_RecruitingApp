@@ -150,8 +150,6 @@ input.changed{background:#fffbeb}
 .grp-title{font-size:.74rem;font-weight:600;color:var(--muted);display:flex;align-items:center;gap:7px;margin:10px 2px 0}
 .grp-title:first-child{margin-top:0}
 .grp-title i{color:var(--brand);font-size:.72rem}
-.live-dot{font-size:.45rem;color:#10b981;margin-right:5px;vertical-align:middle;animation:pulse 2s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.35}}
 .steps.locked .step{opacity:.45!important;pointer-events:none}
 .lock-note{font-size:.78rem;color:var(--muted);display:flex;gap:8px;align-items:center;margin:0 2px 8px}
 .switch{display:flex;align-items:center;gap:10px;margin:12px 2px 0;font-size:.8rem;color:var(--muted);cursor:pointer;user-select:none}
@@ -226,7 +224,7 @@ input.changed{background:#fffbeb}
   <section id="app" hidden>
     <div class="sec"><i class="fa-solid fa-user"></i>Bewerber</div>
     <div id="person"><div class="skel"></div></div>
-    <div class="sec">Automatisierte Antwortoptionen<span class="count" id="live" hidden title="Mit dem Recruiting-Tool verbunden"><i class="fa-solid fa-circle live-dot"></i>Live</span></div>
+    <div class="sec">Automatisierte Antwortoptionen</div>
     <p class="lock-note" id="lock-note" hidden><i class="fa-solid fa-lock"></i>Erst Bewerber bestätigen</p>
     <div class="steps locked" id="steps"></div>
   </section>
@@ -258,6 +256,6 @@ input.changed{background:#fffbeb}
 
 <div id="toasts" aria-live="polite"></div>
 <script src="texts.js?v=6"></script>
-<script src="taskpane.js?v=7"></script>
+<script src="taskpane.js?v=8"></script>
 </body>
 </html>
