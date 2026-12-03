@@ -5,8 +5,8 @@
 (function () {
   "use strict";
 
-  const CLIENT_ID = ""; // Entra-App "ROOTS Recruiting Outlook", Anwendungs-ID eintragen
-  const AUTHORITY = "https://login.microsoftonline.com/organizations";
+  const CLIENT_ID = "dc192efd-5b6d-45d3-afd5-92631a10cef5"; // Entra-App "ROOTS Recruiting Outlook"
+  const AUTHORITY = "https://login.microsoftonline.com/2e437a35-749e-4dab-b000-3f831304fa83";
   const SCOPES = ["Calendars.ReadWrite"];
   const TZ = "Europe/Berlin";
   const GRAPH = "https://graph.microsoft.com/v1.0";
