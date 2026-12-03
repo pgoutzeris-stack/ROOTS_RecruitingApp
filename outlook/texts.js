@@ -12,7 +12,7 @@
 
   const TEXTS = {
     ansprache: {
-      label: "Präsenz und Start abfragen",
+      label: "Präsenz & Start abfragen",
       subject: SUBJECT,
       body: [
         "Hallo {vorname},",
@@ -27,7 +27,7 @@
       ],
     },
     erst: {
-      label: "Einladung Erstgespräch",
+      label: "Erstgespräch",
       subject: SUBJECT,
       link: "erst",
       body: [
@@ -55,7 +55,7 @@
       ],
     },
     zweit: {
-      label: "Einladung Zweitgespräch",
+      label: "Zweitgespräch",
       subject: SUBJECT,
       link: "zweit",
       body: [
@@ -80,7 +80,7 @@
       ],
     },
     absage: {
-      label: "Absage nach Gespräch",
+      label: "Nach Erstgespräch",
       subject: SUBJECT,
       body: [
         "Hallo {vorname},",
@@ -96,8 +96,25 @@
         "Beste Grüße",
       ],
     },
+    absage_zweit: {
+      label: "Nach Zweitgespräch",
+      subject: SUBJECT,
+      body: [
+        "Hallo {vorname},",
+        "",
+        "nochmals vielen Dank für Deine Bewerbung, die Gespräche mit uns und Dein Interesse an ROOTS.",
+        "",
+        "Nach sorgfältiger Abwägung setzen wir den Auswahlprozess mit anderen Kandidatinnen und Kandidaten fort, deren Profil derzeit noch besser zu unseren Anforderungen passt. Die Entscheidung ist uns nicht leichtgefallen.",
+        "",
+        "Wenn Du einverstanden bist, dass wir Dich in unserem Talent Pool für künftige Positionen berücksichtigen, gib uns gern kurz Bescheid. Andernfalls löschen wir Deine Daten nach Ablauf der gesetzlichen Aufbewahrungsfrist.",
+        "",
+        "Für Deinen weiteren Weg wünschen wir Dir alles Gute und viel Erfolg.",
+        "",
+        "Beste Grüße",
+      ],
+    },
     absage_kurz: {
-      label: "Absage ohne Gespräch",
+      label: "Nach Bewerbungseingang",
       subject: SUBJECT,
       body: [
         "Hallo {vorname},",
@@ -183,5 +200,5 @@
   }
 
   const label = (k) => TEXTS[k]?.label || k;
-  window.RootsRecruitingTexts = { build, label, fmtDate, esc, validUrl, MAIL_KINDS: ["absage_kurz", "ansprache", "erst", "absage", "zweit"] };
+  window.RootsRecruitingTexts = { build, label, fmtDate, esc, validUrl, MAIL_KINDS: ["ansprache", "erst", "zweit", "absage_kurz", "absage", "absage_zweit"] };
 })();

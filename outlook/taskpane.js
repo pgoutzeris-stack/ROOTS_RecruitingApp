@@ -15,15 +15,23 @@
   const STATUS = { new: "Neu", screening: "Screening", erst: "Erstgespräch", zweit: "Zweitgespräch", dritt: "Drittgespräch", offer: "Angebot", hired: "Eingestellt", rejected: "Abgelehnt", withdrawn: "Zurückgezogen" };
   const POSITION_DEFAULT = "Junior Marketing Consultant";
   /* Status nach dem Oeffnen der Vorlage, nur vorwaerts (Absage immer) */
-  const NEXT_STATUS = { ansprache: "screening", erst: "erst", zweit: "zweit", absage: "rejected", absage_kurz: "rejected" };
+  const NEXT_STATUS = { ansprache: "screening", erst: "erst", zweit: "zweit", absage: "rejected", absage_kurz: "rejected", absage_zweit: "rejected" };
   const ORDER = ["new", "screening", "erst", "zweit", "dritt", "offer", "hired"];
-  const NO = new Set(["absage", "absage_kurz"]);
+  const NO = new Set(["absage", "absage_kurz", "absage_zweit"]);
+  const GROUPS = [
+    { title: "Organisatorisch", icon: "fa-clipboard-question", kinds: ["ansprache"] },
+    { title: "Einladungen", icon: "fa-calendar-plus", kinds: ["erst", "zweit"] },
+    { title: "Absagen", icon: "fa-user-xmark", kinds: ["absage_kurz", "absage", "absage_zweit"] },
+  ];
+  const GROUP_OF = { ansprache: "", erst: "Einladung", zweit: "Einladung", absage_kurz: "Absage", absage: "Absage", absage_zweit: "Absage" };
+  const fullLabel = (k) => [GROUP_OF[k], T.label(k)].filter(Boolean).join(" ").replace("Absage Nach", "Absage nach");
   const HINT = {
-    absage_kurz: "Bewerbung passt nicht",
-    ansprache: "Präsenz und Startdatum klären",
-    erst: "Bookings-Link Erstgespräch",
-    absage: "Nach Erst- oder Zweitgespräch",
-    zweit: "Bookings-Link Zweitgespräch",
+    ansprache: "",
+    erst: "Mit Bookings-Link",
+    zweit: "Mit Bookings-Link",
+    absage_kurz: "",
+    absage: "Mit Datum des Erstgesprächs",
+    absage_zweit: "",
   };
   const PLATFORM = /(stepstone|linkedin|indeed|xing|join\.com|personio|softgarden|workday|greenhouse|recruitee|smartrecruiters|kununu|absolventa|jobware|monster)/i;
   const NOREPLY = /^(no-?reply|noreply|donotreply|jobs?|bewerbung(en)?|karriere|careers?|notifications?|info|mailer)$/i;
@@ -146,6 +154,8 @@
     const { data: { session } } = await sb.auth.getSession();
     if (!session) return showLogin();
     st.uid = session.user.id;
+    sb.realtime.setAuth(session.access_token);
+    subscribe();
     $("login").hidden = true; $("app").hidden = false; $("reload").hidden = false; $("foot-actions").hidden = false;
     $("who").textContent = session.user.email;
     $("reload").classList.add("spin");
@@ -286,7 +296,8 @@
     if (!a) return null;
     const r = a.recommendation_last || "", p = a.pipeline_status || "new";
     if (["rejected", "withdrawn", "hired", "offer"].includes(p)) return null;
-    if (r === "Nicht passend" || r === "Nicht einstellen") return "absage";
+    if (r === "Nicht einstellen" || (p === "zweit" && r === "Nicht passend")) return "absage_zweit";
+    if (r === "Nicht passend") return "absage";
     if (r === "Zum Zweitgespräch einladen") return "zweit";
     if (p === "new") return "ansprache";
     if (p === "screening") return "erst";
@@ -295,18 +306,17 @@
 
   function renderSteps() {
     const sug = suggest(st.person);
-    let n = 0;
-    $("steps").innerHTML = T.MAIL_KINDS.map((k, i) => {
+    let i = 0;
+    $("steps").innerHTML = GROUPS.map((g) => `<div class="grp-title"><i class="fa-solid ${g.icon}"></i>${esc(g.title)}</div>` + g.kinds.map((k, j) => {
       const done = st.sent.has(k), busy = st.busy === k, no = NO.has(k);
-      if (!no) n++;
       const cls = ["step", no ? "no" : "", k === sug ? "sug" : "", done ? "done" : ""].filter(Boolean).join(" ");
-      const dot = done ? '<i class="fa-solid fa-check"></i>' : no ? '<i class="fa-solid fa-xmark"></i>' : String(n);
-      return `<div class="${cls}" style="animation-delay:${i * 50}ms">
+      const dot = done ? '<i class="fa-solid fa-check"></i>' : g.kinds.length > 1 ? String(j + 1) : `<i class="fa-solid ${g.icon}"></i>`;
+      return `<div class="${cls}" style="animation-delay:${i++ * 45}ms">
         <span class="dot">${dot}</span>
-        <span><span class="step-label">${esc(T.label(k))}</span><br><span class="step-hint${k === sug ? " sug" : ""}">${k === sug ? "Vorschlag · " : ""}${esc(HINT[k])}</span></span>
-        <button class="go" type="button" data-kind="${k}" aria-label="${esc(T.label(k))} öffnen"${st.busy ? " disabled" : ""}><i class="fa-solid ${busy ? "fa-circle-notch fa-spin" : done ? "fa-rotate-right" : "fa-arrow-right"}"></i></button>
+        <span><span class="step-label">${esc(T.label(k))}</span>${k === sug || HINT[k] ? `<br><span class="step-hint${k === sug ? " sug" : ""}">${[k === sug ? "Vorschlag" : "", HINT[k]].filter(Boolean).map(esc).join(" · ")}</span>` : ""}</span>
+        <button class="go" type="button" data-kind="${k}" aria-label="${esc(fullLabel(k))} öffnen"${st.busy ? " disabled" : ""}><i class="fa-solid ${busy ? "fa-circle-notch fa-spin" : done ? "fa-rotate-right" : "fa-arrow-right"}"></i></button>
       </div>`;
-    }).join("");
+    }).join("")).join("");
   }
 
   const bookingsLink = (kind) => {
@@ -343,9 +353,9 @@
       const notes = [];
       const noLink = mail.needsLink && !mail.hasLink;
       if (noLink) notes.push("Bookings-Link fehlt");
-      const moved = $("track").checked ? await advance(a, kind) : null;
+      const moved = await advance(a, kind);
       if (moved) notes.push("Status: " + STATUS[moved]);
-      toast(`${T.label(kind)} ${st.mode === "compose" ? "eingefügt" : "geöffnet"}${notes.length ? " · " + notes.join(" · ") : ""}`, noLink ? "err" : "ok");
+      toast(`${fullLabel(kind)} ${st.mode === "compose" ? "eingefügt" : "geöffnet"}${notes.length ? " · " + notes.join(" · ") : ""}`, noLink ? "err" : "ok");
     } catch (e) {
       toast(e.message || String(e), "err");
     } finally {
@@ -443,7 +453,29 @@
     load();
   });
   $("reload").addEventListener("click", () => load());
-  $("logout").addEventListener("click", async () => { await sb.auth.signOut(); showLogin(); });
+  $("logout").addEventListener("click", async () => { if (channel) { sb.removeChannel(channel); channel = null; } await sb.auth.signOut(); showLogin(); });
+
+  /* ------------------------------------------------------------- Echtzeit --- */
+  let channel = null;
+  function subscribe() {
+    if (channel) return;
+    channel = sb.channel("rec-outlook-applicants")
+      .on("postgres_changes", { event: "*", schema: "recruiting", table: "applicants" }, (p) => {
+        if (p.eventType === "DELETE") {
+          st.rows = st.rows.filter((a) => a.id !== p.old?.id);
+          if (st.person && st.person.id === p.old?.id) { st.person = null; toast("Bewerber wurde im Recruiting-Tool gelöscht", "err"); }
+        } else {
+          const row = p.new;
+          const i = st.rows.findIndex((a) => a.id === row.id);
+          if (i >= 0) st.rows[i] = { ...st.rows[i], ...row }; else st.rows.unshift(row);
+          if (st.person && st.person.id === row.id) st.person = { ...st.person, ...row };
+          else if (!st.person && !st.form && match(st.detected)) st.person = match(st.detected);
+        }
+        if (!st.form && !st.busy) { renderPerson(); renderSteps(); }
+        if ($("picker").classList.contains("open")) renderPick();
+      })
+      .subscribe((status) => { $("live").hidden = status !== "SUBSCRIBED"; });
+  }
 
   Office.onReady(() => {
     load().catch((e) => toast(e.message, "err"));
