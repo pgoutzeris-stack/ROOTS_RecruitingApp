@@ -185,7 +185,7 @@
   const blank = () => ({ first: "", last: "", email: "", position: POSITION_DEFAULT });
 
   /* ------------------------------------------------------------ Bewerber --- */
-  function lockSteps(on) { $("steps").classList.toggle("locked", on); $("lock-note").hidden = !on; }
+  function lockSteps() { /* Antwortoptionen sind immer nutzbar */ }
 
   function renderPerson() {
     const box = $("person");
@@ -325,42 +325,52 @@
     return rs ? (rs.get("bookings_" + kind) || rs.get("bookings_erst") || "").trim() : "";
   };
 
-  async function send(kind) {
+  /** Daten fuer die Vorlage: Bewerber aus dem Tool, sonst Formular oder Erkennung, sonst leer. */
+  function recipient() {
     const a = st.person;
-    if (!a || st.busy) return;
-    if (!a.email) return toast("Beim Bewerber fehlt die E-Mail", "err");
+    if (a) return { name: nameOf(a), vorname: firstOf(a), email: a.email || "", position: positionOf(a), erstdatum: a.session_id ? st.erstDatum[a.session_id] : "" };
+    const v = st.form?.values || st.detected || {};
+    const first = String(v.first || "").trim(), last = String(v.last || "").trim();
+    return { name: [first, last].filter(Boolean).join(" "), vorname: first, email: String(v.email || "").trim(), position: v.position || "", erstdatum: "" };
+  }
+
+  async function send(kind) {
+    if (st.busy) return;
+    const r = recipient();
     st.busy = kind; renderSteps();
     try {
       const mail = T.build(kind, {
-        name: nameOf(a), vorname: firstOf(a), position: positionOf(a),
-        erstdatum: a.session_id ? st.erstDatum[a.session_id] : "",
+        ...r,
         absender: Office.context.mailbox.userProfile?.displayName || "",
         link: bookingsLink(kind),
       });
       const item = Office.context.mailbox.item;
       if (st.mode === "compose") {
-        const to = await call(item.to.getAsync.bind(item.to));
-        if (!(to || []).some((r) => low(r.emailAddress) === low(a.email))) await call(item.to.setAsync.bind(item.to), [{ displayName: nameOf(a), emailAddress: a.email }]);
+        // Direkt in die offene Mail: Empfaenger nur wenn leer, Betreff nur wenn leer
+        if (r.email) {
+          const to = await call(item.to.getAsync.bind(item.to));
+          if (!to?.length) await call(item.to.setAsync.bind(item.to), [{ displayName: r.name || r.email, emailAddress: r.email }]);
+        }
         const subj = await call(item.subject.getAsync.bind(item.subject));
         if (!String(subj || "").trim()) await call(item.subject.setAsync.bind(item.subject), mail.subject);
         await call(item.body.prependAsync.bind(item.body), mail.html, { coercionType: Office.CoercionType.Html });
       } else {
-        const sender = low((item.from || item.sender || {}).emailAddress);
-        if (sender === low(a.email)) item.displayReplyForm({ htmlBody: mail.html });
-        else Office.context.mailbox.displayNewMessageForm({ toRecipients: [a.email], subject: mail.subject, htmlBody: mail.html });
+        // Antwort auf die offene Mail, kein neues Fenster
+        item.displayReplyForm({ htmlBody: mail.html });
       }
       st.sent.add(kind);
       const notes = [];
       const noLink = mail.needsLink && !mail.hasLink;
       if (noLink) notes.push("Bookings-Link fehlt");
-      const moved = await advance(a, kind);
+      const moved = st.person ? await advance(st.person, kind) : null;
       if (moved) notes.push("Status: " + STATUS[moved]);
-      toast(`${fullLabel(kind)} ${st.mode === "compose" ? "eingefügt" : "geöffnet"}${notes.length ? " · " + notes.join(" · ") : ""}`, noLink ? "err" : "ok");
+      toast(`${fullLabel(kind)} ${st.mode === "compose" ? "eingefügt" : "als Antwort geöffnet"}${notes.length ? " · " + notes.join(" · ") : ""}`, noLink ? "err" : "ok");
     } catch (e) {
       toast(e.message || String(e), "err");
     } finally {
       st.busy = null;
-      renderPerson(); renderSteps();
+      if (!st.form) renderPerson();
+      renderSteps();
     }
   }
 
