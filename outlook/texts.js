@@ -47,11 +47,12 @@
         "",
         "Wichtig ist uns, Dich besser kennenzulernen und Deine Herangehensweise zu verstehen.",
         "",
-        "?link Falls keiner der angebotenen Termine passt, melde Dich gern kurz bei mir mit zwei Alternativen.",
+        "?link Falls keiner der angebotenen Termine passt, melde Dich gerne kurz bei mir mit zwei Alternativen.",
         "?link ",
         "Wir freuen uns darauf, Dich kennenzulernen!",
         "",
         "Beste Grüße",
+        "[[{absender}]]",
       ],
     },
     zweit: {
@@ -132,6 +133,8 @@
   };
 
   const LINK_INTRO = "Über diesen Link kannst Du mir Deine Terminpräferenz mitteilen:";
+  // Erstgespraech zeigt die Adresse selbst als Linktext
+  const LINK_RAW = { erst: true };
   const FRIST_TAGE = 5;
   const LINK_TEXT = "Termin auswählen";
   const LINK_OFFEN = "Nenne mir gern zwei bis drei Termine in den nächsten zwei Wochen, die Dir passen.";
@@ -183,13 +186,14 @@
         flush();
         if (link) {
           text.push(LINK_INTRO, link);
-          html.push(P(esc(LINK_INTRO)), P(`<a href="${esc(link)}">${LINK_TEXT}</a>`));
+          html.push(P(esc(LINK_INTRO)), P(`<a href="${esc(link)}">${LINK_RAW[kind] ? esc(link) : LINK_TEXT}</a>`));
         } else {
           text.push(LINK_OFFEN); html.push(P(esc(LINK_OFFEN)));
         }
         continue;
       }
       const l = fill(raw, v);
+      if (raw.startsWith("[[") && !l) continue;
       text.push(l);
       if (l.startsWith("- ")) { list.push(l.slice(2)); continue; }
       flush();

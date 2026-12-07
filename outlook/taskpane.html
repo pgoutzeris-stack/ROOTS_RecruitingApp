@@ -253,8 +253,17 @@ input.changed{background:#fffbeb}
   </form>
 </div></div>
 
+<div class="sheet" id="needlink" aria-hidden="true"><div class="sheet-body">
+  <div class="sheet-head"><h3>Bookings-Link fehlt</h3><button class="icon-btn" type="button" data-close aria-label="Schließen"><i class="fa-solid fa-xmark"></i></button></div>
+  <form id="nl-form">
+    <label class="field"><span class="flabel">Dein MS Bookings-Link</span><input id="nl-url" type="url" placeholder="https://outlook.office.com/book/..." autocomplete="off" required></label>
+    <label class="field" style="display:flex;gap:8px;align-items:center"><input id="nl-tool" type="checkbox" checked><span>Auch im Recruiting-Tool in meinen Settings speichern</span></label>
+    <button class="btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i>Speichern und Mail erstellen</button>
+  </form>
+</div></div>
+
 <div id="toasts" aria-live="polite"></div>
-<script src="texts.js?v=6"></script>
-<script src="taskpane.js?v=9"></script>
+<script src="texts.js?v=7"></script>
+<script src="taskpane.js?v=10"></script>
 </body>
 </html>

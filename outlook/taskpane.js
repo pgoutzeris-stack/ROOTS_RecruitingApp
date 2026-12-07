@@ -156,6 +156,7 @@
     st.uid = session.user.id;
     sb.realtime.setAuth(session.access_token);
     subscribe();
+    loadProfileBookings();
     $("login").hidden = true; $("app").hidden = false; $("reload").hidden = false; $("foot-actions").hidden = false;
     $("who").textContent = session.user.email;
     $("reload").classList.add("spin");
@@ -319,11 +320,46 @@
     }).join("")).join("");
   }
 
+  /** Eigener Link im Add-in, sonst der aus den Recruiting-Settings (users.profiles.bookings_url). */
   const bookingsLink = (kind) => {
     if (!["erst", "zweit"].includes(kind)) return "";
     const rs = Office.context?.roamingSettings;
-    return rs ? (rs.get("bookings_" + kind) || rs.get("bookings_erst") || "").trim() : "";
+    const own = rs ? (rs.get("bookings_" + kind) || rs.get("bookings_erst") || "").trim() : "";
+    return own || String(st.profileBookings || "").trim();
   };
+
+  async function loadProfileBookings() {
+    try {
+      const { data } = await sb.schema("users").from("profiles").select("bookings_url").eq("id", st.uid).maybeSingle();
+      st.profileBookings = data?.bookings_url || "";
+    } catch { st.profileBookings = ""; }
+  }
+
+  /** Fehlt der Link: abfragen, im Add-in speichern, optional in den Recruiting-Settings. Liefert true wenn gesetzt. */
+  function askBookings() {
+    return new Promise((resolve) => {
+      $("nl-url").value = "";
+      $("nl-tool").checked = true;
+      openSheet("needlink");
+      setTimeout(() => $("nl-url").focus(), 50);
+      const form = $("nl-form");
+      const done = (ok) => { form.onsubmit = null; $("needlink")._onclose = null; closeSheet("needlink"); resolve(ok); };
+      $("needlink")._onclose = () => resolve(false);
+      form.onsubmit = async (ev) => {
+        ev.preventDefault();
+        const v = $("nl-url").value.trim();
+        if (!T.validUrl(v)) { $("nl-url").focus(); return toast("Link muss mit https:// beginnen", "err"); }
+        const rs = Office.context?.roamingSettings;
+        if (rs) { rs.set("bookings_erst", v); await new Promise((r) => rs.saveAsync(r)); }
+        if ($("nl-tool").checked) {
+          const { error } = await sb.schema("users").from("profiles").update({ bookings_url: v }).eq("id", st.uid);
+          if (error) toast("Im Recruiting-Tool nicht gespeichert: " + error.message, "err");
+          else { st.profileBookings = v; toast("Bookings-Link gespeichert, auch im Recruiting-Tool", "ok"); }
+        } else toast("Bookings-Link gespeichert", "ok");
+        done(true);
+      };
+    });
+  }
 
   /** Daten fuer die Vorlage: Bewerber aus dem Tool, sonst Formular oder Erkennung, sonst leer. */
   function recipient() {
@@ -337,6 +373,7 @@
   async function send(kind) {
     if (st.busy) return;
     const r = recipient();
+    if (["erst", "zweit"].includes(kind) && !bookingsLink(kind) && !(await askBookings())) return;
     st.busy = kind; renderSteps();
     try {
       const mail = T.build(kind, {
@@ -390,7 +427,7 @@
 
   /* ------------------------------------------------------------- Blaetter --- */
   function openSheet(id) { $(id).classList.add("open"); $(id).setAttribute("aria-hidden", "false"); }
-  function closeSheet(id) { $(id).classList.remove("open"); $(id).setAttribute("aria-hidden", "true"); }
+  function closeSheet(id) { const el = $(id); el.classList.remove("open"); el.setAttribute("aria-hidden", "true"); const f = el._onclose; el._onclose = null; if (f) f(); }
   document.querySelectorAll(".sheet").forEach((s) => s.addEventListener("click", (ev) => { if (ev.target === s || ev.target.closest("[data-close]")) closeSheet(s.id); }));
 
   function renderPick() {
