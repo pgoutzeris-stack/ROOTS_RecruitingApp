@@ -1523,6 +1523,7 @@
       <div><label style="display:block;font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.3rem">E-Mail</label><input id="rus-email" type="email" style="width:100%;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);outline:none;box-sizing:border-box"><p style="font-size:.72rem;color:var(--muted);margin:.25rem 0 0">Änderung erfordert E-Mail-Bestätigung.</p></div>
       <div><label style="display:block;font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.3rem">Position</label><select id="rus-position" style="width:100%;height:42px;padding:0 12px;border:1px solid var(--line,#e2e8f0);border-radius:8px;font-family:inherit;font-size:.9rem;color:var(--ink,#0f172a);background:var(--bg,#fff);outline:none;box-sizing:border-box;appearance:none"><option value="">Position wählen …</option><option value="Praktikant">Praktikant</option><option value="Junior Consultant">Junior Consultant</option><option value="Consultant">Consultant</option><option value="Senior Consultant">Senior Consultant</option><option value="Director">Director</option><option value="Partner">Partner</option></select></div>
       <div><label style="display:block;font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.3rem">LinkedIn</label><input id="rus-linkedin" type="url" placeholder="https://linkedin.com/in/..." style="width:100%;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);outline:none;box-sizing:border-box"></div>
+      <div><label style="display:block;font-size:.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.3rem">MS Bookings-Link</label><input id="rus-bookings" type="url" placeholder="https://bookings.cloud.microsoft/..." style="width:100%;height:42px;padding:0 12px;border:1px solid var(--line);border-radius:8px;font-family:inherit;font-size:.9rem;color:var(--ink);background:var(--bg);outline:none;box-sizing:border-box"></div>
     </div>
     <div style="display:flex;gap:.75rem;margin-top:1.5rem">
       <button id="rus-save" onclick="window.RootsUser.saveSettings()" style="flex:1;height:42px;background:#206efb;color:#fff;border:none;border-radius:999px;font-family:inherit;font-size:.9rem;font-weight:600;cursor:pointer;transition:background .2s">Speichern</button>
@@ -1933,7 +1934,7 @@ window.RootsUser = window.RootsUser || {
   _p:null,_sb:null,_uid:null,
   _initials(n){if(!n)return'?';return n.trim().split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase()},
   _avatarSpan(url,name,size){const ini=this._initials(name),s=`width:${size}px;height:${size}px;border-radius:50%;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:${Math.floor(size*.38)}px;flex-shrink:0;`;if(url)return`<span style="${s}background:var(--brand-light,#eff6ff)"><img src="${url}" style="width:100%;height:100%;object-fit:cover;border-radius:50%" onerror="this.parentElement.innerHTML='<span style=color:var(--brand,#206efb)>${ini}</span>'"></span>`;return`<span style="${s}background:var(--brand-light,#eff6ff);color:var(--brand,#206efb)">${ini}</span>`},
-  async _loadAndMount(sb){this._sb=sb;const{data:{session}}=await sb.auth.getSession();if(!session)return;this._uid=session.user.id;const{data}=await sb.schema('users').from('profiles').select('id,email,full_name,position,avatar_url,linkedin_url,app_role').eq('id',this._uid).single();this._p=data||{id:this._uid,email:session.user.email,app_role:'reader'};this._mount();},
+  async _loadAndMount(sb){this._sb=sb;const{data:{session}}=await sb.auth.getSession();if(!session)return;this._uid=session.user.id;const{data}=await sb.schema('users').from('profiles').select('id,email,full_name,position,avatar_url,linkedin_url,bookings_url,app_role').eq('id',this._uid).single();this._p=data||{id:this._uid,email:session.user.email,app_role:'reader'};this._mount();},
   isAdmin(){return String(this._p?.app_role||'').trim()==='admin'},
   isReader(){return String(this._p?.app_role||'').trim()==='reader'},
   getProfile(){return this._p},
@@ -2058,7 +2059,7 @@ window.RootsUser = window.RootsUser || {
     if(src){cx.beginPath();cx.arc(120,120,120,0,Math.PI*2);cx.clip();cx.drawImage(src,0,0,120,120,0,0,240,240);}
     return out.toDataURL('image/jpeg',0.88);
   },
-  openSettings(){const p=this._p||{};document.getElementById('rus-name').value=p.full_name||'';document.getElementById('rus-email').value=p.email||'';document.getElementById('rus-position').value=p.position||'';document.getElementById('rus-linkedin').value=p.linkedin_url||'';document.getElementById('rus-msg').style.display='none';document.getElementById('roots-user-settings-modal').classList.add('visible');
+  openSettings(){const p=this._p||{};document.getElementById('rus-name').value=p.full_name||'';document.getElementById('rus-email').value=p.email||'';document.getElementById('rus-position').value=p.position||'';document.getElementById('rus-linkedin').value=p.linkedin_url||'';document.getElementById('rus-bookings').value=p.bookings_url||'';document.getElementById('rus-msg').style.display='none';document.getElementById('roots-user-settings-modal').classList.add('visible');
     this._cs=null;
     const _sl=document.getElementById('rus-zoom-slider');
     const _rb=document.getElementById('rus-reset-zoom');
@@ -2082,6 +2083,8 @@ window.RootsUser = window.RootsUser || {
       const email=document.getElementById('rus-email')?.value.trim()||'';
       const pos=document.getElementById('rus-position')?.value||'';
       const li=document.getElementById('rus-linkedin')?.value.trim()||'';
+      const bk=document.getElementById('rus-bookings')?.value.trim()||'';
+      if(bk&&!/^https:\/\//i.test(bk))throw new Error('Bookings-Link muss mit https:// beginnen');
       // Bilder von roots-consultants.com erlauben keinen Canvas-Export (kein CORS):
       // dann bisheriges Bild behalten und den Rest trotzdem speichern.
       let av=this._p?.avatar_url||null,bildHinweis='';
@@ -2098,7 +2101,7 @@ window.RootsUser = window.RootsUser || {
         av=this._sb.storage.from('avatars').getPublicUrl(pfad).data.publicUrl+'?v='+Date.now();
         this._bildGeaendert=false;
       }
-      const payload={full_name:name,position:pos,linkedin_url:li||null,avatar_url:av};
+      const payload={full_name:name,position:pos,linkedin_url:li||null,bookings_url:bk||null,avatar_url:av};
       const{error}=await this._sb.schema('users').from('profiles').update(payload).eq('id',this._uid);
       if(error)throw error;
       if(email&&email!==this._p.email)await this._sb.auth.updateUser({email});
