@@ -5,7 +5,7 @@
            xmlns:mailappor="http://schemas.microsoft.com/office/mailappversionoverrides/1.0"
            xsi:type="MailApp">
   <Id>04976880-47b1-4e5c-9abe-8259d19b85ad</Id>
-  <Version>2.1.0.0</Version>
+  <Version>2.1.1.0</Version>
   <ProviderName>ROOTS Brand Strategy Consultants GmbH</ProviderName>
   <DefaultLocale>de-DE</DefaultLocale>
   <DisplayName DefaultValue="ROOTS Recruiting"/>
@@ -128,6 +128,7 @@
       <Hosts>
         <Host xsi:type="MailHost">
           <DesktopFormFactor>
+            <SupportsSharedFolders>true</SupportsSharedFolders>
             <FunctionFile resid="commandsUrl"/>
             <ExtensionPoint xsi:type="MessageReadCommandSurface">
               <OfficeTab id="TabDefault">
@@ -175,7 +176,6 @@
                 </Group>
               </OfficeTab>
             </ExtensionPoint>
-            <SupportsSharedFolders>true</SupportsSharedFolders>
           </DesktopFormFactor>
         </Host>
       </Hosts>
