@@ -379,7 +379,7 @@
     try {
       const mail = T.build(kind, {
         ...r,
-        absender: Office.context.mailbox.userProfile?.displayName || "",
+        absender: String(Office.context.mailbox.userProfile?.displayName || "").split(/\s*[|·]\s*/)[0].replace(/\s*\(.*\)\s*$/, "").trim(),
         link: bookingsLink(kind),
       });
       const item = Office.context.mailbox.item;
