@@ -156,7 +156,7 @@
     st.uid = session.user.id;
     sb.realtime.setAuth(session.access_token);
     subscribe();
-    loadProfileBookings();
+    st.profileP = loadProfileBookings();
     $("login").hidden = true; $("app").hidden = false; $("reload").hidden = false; $("foot-actions").hidden = false;
     $("who").textContent = session.user.email;
     $("reload").classList.add("spin");
@@ -320,12 +320,12 @@
     }).join("")).join("");
   }
 
-  /** Eigener Link im Add-in, sonst der aus den Recruiting-Settings (users.profiles.bookings_url). */
+  /** Link aus den Recruiting-Settings (users.profiles.bookings_url), sonst der im Add-in gespeicherte. */
   const bookingsLink = (kind) => {
     if (!["erst", "zweit"].includes(kind)) return "";
     const rs = Office.context?.roamingSettings;
     const own = rs ? (rs.get("bookings_" + kind) || rs.get("bookings_erst") || "").trim() : "";
-    return own || String(st.profileBookings || "").trim();
+    return String(st.profileBookings || "").trim() || own;
   };
 
   async function loadProfileBookings() {
@@ -373,6 +373,7 @@
   async function send(kind) {
     if (st.busy) return;
     const r = recipient();
+    if (["erst", "zweit"].includes(kind) && st.profileP) await st.profileP;
     if (["erst", "zweit"].includes(kind) && !bookingsLink(kind) && !(await askBookings())) return;
     st.busy = kind; renderSteps();
     try {
@@ -466,27 +467,6 @@
     renderPerson();
   });
   $("steps").addEventListener("click", (ev) => { const b = ev.target.closest("[data-kind]"); if (b && !b.disabled) send(b.dataset.kind); });
-
-  $("settings-btn").addEventListener("click", () => {
-    const rs = Office.context?.roamingSettings;
-    for (const k of ["erst", "zweit"]) $("bk-" + k).value = rs?.get("bookings_" + k) || "";
-    openSheet("settings");
-  });
-  $("bk-form").addEventListener("submit", (ev) => {
-    ev.preventDefault();
-    const rs = Office.context?.roamingSettings;
-    if (!rs) return toast("Nur in Outlook verfügbar", "err");
-    for (const k of ["erst", "zweit"]) {
-      const v = $("bk-" + k).value.trim();
-      if (v && !T.validUrl(v)) { $("bk-" + k).focus(); return toast("Link muss mit https:// beginnen", "err"); }
-    }
-    for (const k of ["erst", "zweit"]) { const v = $("bk-" + k).value.trim(); if (v) rs.set("bookings_" + k, v); else rs.remove("bookings_" + k); }
-    rs.saveAsync((r) => {
-      const ok = r.status === Office.AsyncResultStatus.Succeeded;
-      toast(ok ? "Bookings-Links gespeichert" : "Speichern fehlgeschlagen", ok ? "ok" : "err");
-      if (ok) closeSheet("settings");
-    });
-  });
 
   /* ------------------------------------------------------------ Anmeldung --- */
   $("login").addEventListener("submit", async (ev) => {

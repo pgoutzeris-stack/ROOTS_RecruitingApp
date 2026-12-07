@@ -133,8 +133,6 @@
   };
 
   const LINK_INTRO = "Über diesen Link kannst Du mir Deine Terminpräferenz mitteilen:";
-  // Erstgespraech zeigt die Adresse selbst als Linktext
-  const LINK_RAW = { erst: true };
   const FRIST_TAGE = 5;
   const LINK_TEXT = "Termin auswählen";
   const LINK_OFFEN = "Nenne mir gern zwei bis drei Termine in den nächsten zwei Wochen, die Dir passen.";
@@ -186,7 +184,7 @@
         flush();
         if (link) {
           text.push(LINK_INTRO, link);
-          html.push(P(esc(LINK_INTRO)), P(`<a href="${esc(link)}">${LINK_RAW[kind] ? esc(link) : LINK_TEXT}</a>`));
+          html.push(P(esc(LINK_INTRO)), P(`<a href="${esc(link)}">${LINK_TEXT}</a>`));
         } else {
           text.push(LINK_OFFEN); html.push(P(esc(LINK_OFFEN)));
         }
