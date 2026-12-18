@@ -1353,9 +1353,9 @@
 <div class="round-switch-overlay" id="finalize-confirm-overlay">
   <div class="round-switch-card">
     <h3 id="finalize-confirm-title">Interview abschließen?</h3>
-    <p>Nicht alle Notizfelder sind ausgefüllt:</p>
+    <p>Noch nicht ausgefüllt:</p>
     <ul id="finalize-confirm-list" style="margin:.5rem 0 1rem 0;padding-left:1.2rem;max-height:180px;overflow:auto;color:var(--muted);font-size:.9rem"></ul>
-    <p style="font-size:.85rem;color:var(--muted)"><i class="fa-solid fa-circle-info" style="margin-right:.4rem"></i>Abgeschlossene Interviews können im Dashboard jederzeit nachträglich bearbeitet werden.</p>
+    <p style="font-size:.85rem;color:var(--muted)"><i class="fa-solid fa-circle-info" style="margin-right:.4rem"></i>Der Score zählt nur bewertete Skalen.</p>
     <div class="round-switch-actions">
       <button class="btn-secondary" id="finalize-confirm-cancel">Abbrechen</button>
       <button class="btn-primary" id="finalize-confirm-ok"><i class="fa-solid fa-circle-check"></i> Trotzdem abschließen</button>
@@ -4205,9 +4205,9 @@ function updateInterviewSaveButtons() {
   const canFinalize = check.scoreReady && calculateScores().overall != null;
   btn.disabled = !canFinalize;
   if (!canFinalize) {
-    btn.title = `Noch ${check.requiredMissing.length} Bewertung(en) offen - Entwurf wird automatisch gespeichert`;
+    btn.title = `Noch offen: ${check.requiredMissing.join(', ')}`;
   } else if (check.optionalMissing.length) {
-    btn.title = `Bereit zum Abschluss - ${check.optionalMissing.length} Notizfeld(er) noch leer, abschließbar mit Bestätigung`;
+    btn.title = `Bereit zum Abschluss: ${check.optionalMissing.length} Feld(er) leer, abschließbar mit Bestätigung`;
   } else {
     btn.title = 'Alle Felder ausgefüllt - Interview abschließen';
   }
@@ -4256,7 +4256,7 @@ function refreshLiveScores() {
   const dimCount = Object.keys(scores.averages).length;
   const metaLine = document.querySelector('#sec-gesamt .gesamt-score-meta > div');
   if (metaLine) {
-    metaLine.textContent = `Auf Basis von ${count} Bewertungen über ${dimCount} Dimensionen`;
+    metaLine.textContent = `Auf Basis von ${count}${scores.possible > count ? ` von ${scores.possible}` : ''} Bewertungen über ${dimCount} Dimensionen`;
   }
   const dimKeys = Object.keys(DIMENSIONS);
   document.querySelectorAll('#sec-gesamt .dim-pill').forEach((pill, i) => {
@@ -4323,7 +4323,7 @@ function calculateScores() {
     const questionRatings = ratings[q.id] || {};
     q.evaluations.forEach((ev, idx) => {
       const value = questionRatings[idx];
-      if (value != null && ev.dimension) {
+      if (Number.isFinite(value) && value >= 1 && ev.dimension && perDim[ev.dimension]) {
         perDim[ev.dimension].sum += value;
         perDim[ev.dimension].count += 1;
       }
@@ -4342,9 +4342,17 @@ function calculateScores() {
     weightedSum += average * weight;
     totalWeight += weight;
   }
+  let possible = 0;
+  for (const s of (isZweit() ? SECTIONS_ZWEIT : SECTIONS_ERST)) {
+    if (s.questions) for (const q of s.questions) possible += (q.evaluations || []).length;
+    if (s.blockEvaluation) possible += (s.blockEvaluation.evaluations || []).length;
+    if (s.outroEvaluation) possible += (s.outroEvaluation.evaluations || []).length;
+    if (s.outroQuestion?.evaluations) possible += s.outroQuestion.evaluations.length;
+  }
   return {
     perDim,
     averages,
+    possible,
     overall: totalWeight > 0 ? weightedSum / totalWeight : null,
   };
 }
@@ -4410,8 +4418,8 @@ async function saveCurrent(opts = {}) {
     // fields; optional note fields are confirmed via modal one level up.
     if (!check.scoreReady || scores.overall == null) {
       const msg = !check.scoreReady
-        ? `Noch ${check.requiredMissing.length} Bewertung(en) offen - Speichern nicht möglich`
-        : 'Score noch nicht ermittelt - bitte alle Bewertungen ausfüllen';
+        ? `Noch offen: ${check.requiredMissing.join(', ')}`
+        : 'Mindestens eine Bewertung nötig';
       if (opts.throwOnError) throw new Error(msg);
       if (!opts.silent) toast(msg, 'error');
       return false;
@@ -4491,12 +4499,12 @@ function showFinalizeConfirm(missingList, rundeLabel) {
 async function saveInterviewComplete() {
   const check = collectCompletionChecks();
   if (!check.scoreReady) {
-    toast(`Noch ${check.requiredMissing.length} Bewertung(en) offen`, 'error');
+    toast(`Noch offen: ${check.requiredMissing.join(', ')}`, 'error');
     updateInterviewSaveButtons();
     return;
   }
   if (calculateScores().overall == null) {
-    toast('Score noch nicht ermittelt - bitte alle Bewertungen ausfüllen', 'error');
+    toast('Mindestens eine Bewertung nötig', 'error');
     updateInterviewSaveButtons();
     return;
   }
@@ -4587,14 +4595,14 @@ function collectCompletionChecks(runde = null) {
     if (s.type === 'rti') reqHard(slice.rtiDone, 'RTI bestätigt');
     if (s.cultureFitQuestions) {
       for (const q of s.cultureFitQuestions) {
-        reqHard(!!slice.cultureFitAnswers[q.id], `Culture-Fit (${q.optionA} vs. ${q.optionB})`);
+        reqSoft(!!slice.cultureFitAnswers[q.id], `Culture-Fit (${q.optionA} vs. ${q.optionB})`);
       }
     }
     const rateBlock = (qid, evals, labelPrefix) => {
       if (!evals) return;
       evals.forEach((ev, idx) => {
         const v = (slice.ratings[qid] || {})[idx];
-        reqHard(v != null && v >= 1, `${labelPrefix}: ${ev.label}`);
+        reqSoft(Number.isFinite(v) && v >= 1, `${labelPrefix}: ${ev.label}`);
       });
     };
     if (s.questions) for (const q of s.questions) rateBlock(q.id, q.evaluations, 'Bewertung');
@@ -4611,7 +4619,7 @@ function collectCompletionChecks(runde = null) {
   reqHard(!!slice.recommendation, 'Empfehlung gewählt');
   reqSoft(!!(slice.gesamtNote || '').trim(), 'Gesamteindruck / Fazit');
   const scores = calculateScores();
-  reqHard(scores.overall != null, 'Gewichteter Score ermittelt');
+  reqHard(scores.overall != null, 'Mindestens eine Bewertung');
 
   const missing = [...requiredMissing, ...optionalMissing];
   return {
@@ -4634,7 +4642,7 @@ async function saveInterviewDraft() {
 async function finalizeInterview() {
   const check = collectCompletionChecks();
   if (!check.scoreReady) {
-    toast(`Noch ${check.requiredMissing.length} Bewertung(en) offen`, 'error');
+    toast(`Noch offen: ${check.requiredMissing.join(', ')}`, 'error');
     if (state.view === 'interview') {
       renderMain();
       renderSidenav();
@@ -6497,7 +6505,7 @@ function renderGesamtEvaluation() {
   const recos = zweit ? RECO_OPTIONS_ZWEIT : RECO_OPTIONS_ERST;
   const overall = scores.overall;
   const overallPct = overall != null ? Math.max(0, Math.min(100, (overall / 5) * 100)) : 0;
-  const scoreExplanation = `Auf Basis von ${Object.values(scores.perDim).reduce((a,b)=>a+b.count,0)} Bewertungen über ${Object.keys(scores.averages).length} Dimensionen`;
+  const scoreExplanation = `Auf Basis von ${Object.values(scores.perDim).reduce((a,b)=>a+b.count,0)}${scores.possible > Object.values(scores.perDim).reduce((a,b)=>a+b.count,0) ? ` von ${scores.possible}` : ''} Bewertungen über ${Object.keys(scores.averages).length} Dimensionen`;
 
   let dims = '';
   for (const k of Object.keys(DIMENSIONS)) {
