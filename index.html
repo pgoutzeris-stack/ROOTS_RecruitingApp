@@ -6737,10 +6737,15 @@ async function syncApplicantFromInterview(row) {
     interview_runde: row.runde || 'erst',
     recommendation_last: latestReco,
     weighted_score: row.weighted_overall,
-    pipeline_status: pipelineFromInterview(row, latestReco),
     updated_by: window.RootsUser._uid || null,
     ...abs,
   };
+  // Status nur bei neuer Entscheidung setzen. Sonst wuerde jedes Speichern des
+  // Gespraechs einen von Hand geaenderten Status (etwa "Abgelehnt" nach einer
+  // Einladung zum Zweitgespraech) wieder zuruecksetzen.
+  if (!existing || (existing.recommendation_last || null) !== latestReco) {
+    payload.pipeline_status = pipelineFromInterview(row, latestReco);
+  }
   if (existing) {
     const { error } = await recruitingDb().from('applicants').update(payload).eq('id', existing.id);
     if (error) {
