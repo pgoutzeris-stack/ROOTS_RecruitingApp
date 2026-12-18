@@ -11,7 +11,7 @@
   const SB_ANON = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImNzbWd1d2N2enJlZWZsdWhhaHl1Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY5NjM0ODcsImV4cCI6MjA5MjUzOTQ4N30.Fiafx7XBaQZXUX3bKQIBH7znBHx3B51yL-bftOHsL4Q";
   const T = window.RootsRecruitingTexts;
   const esc = T.esc;
-  const COLS = "id,session_id,full_name,first_name,last_name,email,position_applied,role_title,pipeline_status,recommendation_last,updated_at";
+  const COLS = "id,session_id,full_name,first_name,last_name,email,position_applied,role_title,pipeline_status,recommendation_last,weighted_score,updated_at";
   const STATUS = { new: "Neu", screening: "Screening", erst: "Erstgespräch", zweit: "Zweitgespräch", dritt: "Drittgespräch", offer: "Angebot", hired: "Eingestellt", rejected: "Abgelehnt", withdrawn: "Zurückgezogen" };
   const POSITION_DEFAULT = "Junior Marketing Consultant";
   /* Status nach dem Oeffnen der Vorlage, nur vorwaerts (Absage immer) */
@@ -164,10 +164,11 @@
     try {
       const [rows, interviews] = await Promise.all([
         rec().from("applicants").select(COLS).order("updated_at", { ascending: false }).limit(1000).then(unwrap),
-        rec().from("interviews").select("session_id,datum:erst->meta->>datum").limit(2000).then(unwrap),
+        rec().from("interviews").select("session_id,recommendation,weighted_overall,datum:erst->meta->>datum").limit(2000).then(unwrap),
         detect(),
       ]);
       st.rows = rows || [];
+      st.iv = Object.fromEntries((interviews || []).filter((i) => i.session_id).map((i) => [i.session_id, i]));
       st.erstDatum = Object.fromEntries((interviews || []).filter((i) => i.session_id && i.datum).map((i) => [i.session_id, i.datum]));
     } catch (e) {
       if (/JWT|token/i.test(e.message)) { await sb.auth.signOut(); return showLogin(); }
@@ -184,6 +185,14 @@
 
   const fromDetected = (d) => ({ first: d.first || "", last: d.last || "", email: d.email || "", position: POSITION_DEFAULT, source: d.source, orig: { first: d.first || "", last: d.last || "", email: d.email || "" } });
   const blank = () => ({ first: "", last: "", email: "", position: POSITION_DEFAULT });
+
+  /* Empfehlung und Score aus dem Gespräch, Bewerberzeile nur als Rückfall. */
+  const recOf = (a) => (a?.session_id && st.iv?.[a.session_id]?.recommendation) || a?.recommendation_last || "";
+  const scoreOf = (a) => {
+    const v = (a?.session_id && st.iv?.[a.session_id]?.weighted_overall) ?? a?.weighted_score;
+    const n = v == null || v === "" ? NaN : Number(v);
+    return Number.isFinite(n) && n > 0 ? n : null;
+  };
 
   /* ------------------------------------------------------------ Bewerber --- */
   function lockSteps() { /* Antwortoptionen sind immer nutzbar */ }
@@ -249,7 +258,8 @@
         <span class="tag tag-std">${esc(STATUS[a.pipeline_status] || a.pipeline_status || "Neu")}</span>
         ${positionOf(a) ? `<span class="tag tag-ok">${esc(positionOf(a))}</span>` : ""}
         ${erst ? `<span class="tag tag-ok"><i class="fa-regular fa-calendar"></i>Erstgespräch ${esc(T.fmtDate(erst))}</span>` : ""}
-        ${a.recommendation_last ? `<span class="tag tag-std">${esc(a.recommendation_last)}</span>` : ""}
+        ${scoreOf(a) != null ? `<span class="tag tag-ok"><i class="fa-solid fa-star"></i>Score ${scoreOf(a).toFixed(1).replace(".", ",")} / 5</span>` : ""}
+        ${recOf(a) ? `<span class="tag tag-std">${esc(recOf(a))}</span>` : ""}
         ${diff ? `<span class="tag tag-warn">${st.mode === "compose" ? "Empfänger" : "Absender"} ${esc(st.detected.email)}</span>` : ""}
       </div>
       <div class="who-acts">
@@ -295,7 +305,7 @@
   /* ------------------------------------------------------------- Schritte --- */
   function suggest(a) {
     if (!a) return null;
-    const r = a.recommendation_last || "", p = a.pipeline_status || "new";
+    const r = recOf(a), p = a.pipeline_status || "new";
     if (["rejected", "withdrawn", "hired", "offer"].includes(p)) return null;
     if (r === "Nicht einstellen" || (p === "zweit" && r === "Nicht passend")) return "absage_zweit";
     if (r === "Nicht passend") return "absage";
@@ -308,7 +318,8 @@
   function renderSteps() {
     const sug = suggest(st.person);
     let i = 0;
-    $("steps").innerHTML = GROUPS.map((g) => `<div class="grp-title"><i class="fa-solid ${g.icon}"></i>${esc(g.title)}</div>` + g.kinds.map((k) => {
+    const groups = sug ? [{ title: "Vorschlag", icon: "fa-star", kinds: [sug] }, ...GROUPS.map((g) => ({ ...g, kinds: g.kinds.filter((k) => k !== sug) })).filter((g) => g.kinds.length)] : GROUPS;
+    $("steps").innerHTML = groups.map((g) => `<div class="grp-title"><i class="fa-solid ${g.icon}"></i>${esc(g.title)}</div>` + g.kinds.map((k) => {
       const done = st.sent.has(k), busy = st.busy === k, no = NO.has(k);
       const cls = ["step", no ? "no" : "", k === sug ? "sug" : "", done ? "done" : ""].filter(Boolean).join(" ");
       const dot = `<i class="fa-solid ${done ? "fa-check" : KIND_ICON[k]}"></i>`;
