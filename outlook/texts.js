@@ -39,6 +39,7 @@
         "?link Bitte wähle einen Slot bis zum {frist}",
         "",
         "Ziel unseres Gesprächs ist es, gemeinsam zu prüfen, wie gut die Rolle und unser Arbeitsumfeld zu Deinen Erwartungen und Stärken passen. Wir führen das Interview strukturiert, d. h. wir stellen allen Kandidatinnen und Kandidaten ähnliche Fragen, um fair vergleichen zu können. Das Gespräch dauert ca. 45 bis 60 Minuten und besteht aus:",
+        "",
         "- einem kurzen ROOTS-Intro",
         "- Deiner Selbstvorstellung",
         "- Fragen zu Deinen bisherigen Erfahrungen",
@@ -68,6 +69,7 @@
         "?link Bitte wähle einen Slot bis zum {frist}",
         "",
         "Ziel des Zweitgesprächs ist es, gemeinsam in die fachlichen Details Deiner bisherigen Projekte einzusteigen und Dir weitere Personen aus unserem Team vorzustellen. Auch dieses Gespräch führen wir strukturiert. Es dauert ca. 60 Minuten und besteht aus:",
+        "",
         "- einer kurzen Vorstellung",
         "- einem fachlichen Vertiefungsteil zu Deinen bisherigen Projekten und Methoden",
         "- Fragen zur Zusammenarbeit und zu typischen Situationen im Beratungsalltag",
@@ -198,7 +200,8 @@
       html.push(P(esc(l)));
     }
     flush();
-    return { subject: fill(t.subject, v), text: text.join("\n"), html: html.join("") + "<p>&nbsp;</p>", needsLink: !!t.link, linkKind: t.link || null, hasLink: !!link };
+    // Zwei gestylte Leerabsaetze: Outlook verschluckt einen nackten <p>, dann klebt die Signatur an "Beste Gruesse".
+    return { subject: fill(t.subject, v), text: text.join("\n") + "\n\n", html: html.join("") + P("") + P(""), needsLink: !!t.link, linkKind: t.link || null, hasLink: !!link };
   }
 
   const label = (k) => TEXTS[k]?.label || k;
