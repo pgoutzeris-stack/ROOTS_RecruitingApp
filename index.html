@@ -6635,13 +6635,38 @@ function applicantInterviewRounds(a) {
   };
 }
 
+// Einstiegsdatum ist im Gespraech Freitext ("ab 01.03", "sofort"), die Spalte
+// availability_start aber ein date. Nur eindeutige Daten uebernehmen, sonst
+// null: ein ungueltiger Wert laesst Postgres das ganze Update ablehnen.
+function parseStartDate(text) {
+  const t = String(text || '').trim();
+  if (!t) return null;
+  let m = t.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+  let y, mo, d;
+  if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else {
+    m = t.match(/(\d{1,2})\.(\d{1,2})\.?(\d{2,4})?/);
+    if (!m) return null;
+    d = +m[1]; mo = +m[2];
+    if (m[3]) y = m[3].length === 2 ? 2000 + +m[3] : +m[3];
+    else {
+      const now = new Date();
+      y = now.getFullYear();
+      if (new Date(y, mo - 1, d) < new Date(now.getFullYear(), now.getMonth(), now.getDate())) y += 1;
+    }
+  }
+  const dt = new Date(Date.UTC(y, mo - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+  return `${y}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
 function abschlussToApplicant(abs) {
   if (!abs) return {};
   return {
     workload_expectation: abs['Arbeitsaufwand'] || '',
     home_office_preference: abs['Home Office'] || '',
     travel_willingness: abs['Reisetätigkeit'] || '',
-    availability_start: abs['Einstiegsdatum'] || null,
+    availability_start: parseStartDate(abs['Einstiegsdatum']),
     salary_current: abs['Aktuelles Gehalt'] || '',
     salary_expected: abs['Gehaltswunsch'] || '',
     expectations_12_months: abs['Erwartungen 12 Mon.'] || '',
@@ -6714,11 +6739,17 @@ async function syncApplicantFromInterview(row) {
   };
   if (existing) {
     const { error } = await recruitingDb().from('applicants').update(payload).eq('id', existing.id);
-    if (error) console.error('syncApplicantFromInterview update:', error);
+    if (error) {
+      console.error('syncApplicantFromInterview update:', error);
+      toast(`Bewerberprofil nicht aktualisiert: ${error.message}`, 'error');
+    }
   } else {
     payload.created_by = window.RootsUser._uid || null;
     const { error } = await recruitingDb().from('applicants').upsert(payload, { onConflict: 'session_id' });
-    if (error) console.error('syncApplicantFromInterview upsert:', error);
+    if (error) {
+      console.error('syncApplicantFromInterview upsert:', error);
+      toast(`Bewerberprofil nicht aktualisiert: ${error.message}`, 'error');
+    }
   }
   await loadAllApplicants();
 }
