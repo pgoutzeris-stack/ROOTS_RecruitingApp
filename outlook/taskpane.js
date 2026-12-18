@@ -164,7 +164,7 @@
     try {
       const [rows, interviews] = await Promise.all([
         rec().from("applicants").select(COLS).order("updated_at", { ascending: false }).limit(1000).then(unwrap),
-        rec().from("interviews").select("session_id,recommendation,weighted_overall,datum:erst->meta->>datum").limit(2000).then(unwrap),
+        rec().from("interviews").select("session_id,recommendation,weighted_overall,datum:erst->meta->>datum,reco_erst:erst->>recommendation,reco_zweit:zweit->>recommendation").limit(2000).then(unwrap),
         detect(),
       ]);
       st.rows = rows || [];
@@ -187,7 +187,7 @@
   const blank = () => ({ first: "", last: "", email: "", position: POSITION_DEFAULT });
 
   /* Empfehlung und Score aus dem Gespräch, Bewerberzeile nur als Rückfall. */
-  const recOf = (a) => (a?.session_id && st.iv?.[a.session_id]?.recommendation) || a?.recommendation_last || "";
+  const recOf = (a) => { const i = a?.session_id && st.iv?.[a.session_id]; return (i && (i.reco_zweit || i.reco_erst || i.recommendation)) || a?.recommendation_last || ""; };
   const scoreOf = (a) => {
     const v = (a?.session_id && st.iv?.[a.session_id]?.weighted_overall) ?? a?.weighted_score;
     const n = v == null || v === "" ? NaN : Number(v);

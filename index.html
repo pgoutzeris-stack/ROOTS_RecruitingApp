@@ -6715,6 +6715,10 @@ async function syncApplicantFromInterview(row) {
   const existing = state.linkedApplicantId
     ? state.applicants.find(a => a.id === state.linkedApplicantId)
     : state.applicants.find(a => a.session_id === row.session_id);
+  // Massgeblich ist die Empfehlung der spaetesten Runde, nicht die der gerade
+  // geoeffneten: wer das Erstgespraech nochmal ansieht, darf die Empfehlung aus
+  // dem Zweitgespraech nicht ueberschreiben.
+  const latestReco = (row.zweit || {}).recommendation || (row.erst || {}).recommendation || row.recommendation || null;
   const abs = abschlussToApplicant(mergeAbschlussNotes(slice.abschlussNotes || {}, fallbackSlice.abschlussNotes || {}));
   for (const [key, value] of Object.entries(abs)) {
     if ((value == null || value === '') && existing?.[key]) delete abs[key];
@@ -6731,9 +6735,9 @@ async function syncApplicantFromInterview(row) {
     session_id: row.session_id,
     ...namePayload,
     interview_runde: row.runde || 'erst',
-    recommendation_last: row.recommendation || slice.recommendation || null,
+    recommendation_last: latestReco,
     weighted_score: row.weighted_overall,
-    pipeline_status: pipelineFromInterview(row, row.recommendation || slice.recommendation),
+    pipeline_status: pipelineFromInterview(row, latestReco),
     updated_by: window.RootsUser._uid || null,
     ...abs,
   };
